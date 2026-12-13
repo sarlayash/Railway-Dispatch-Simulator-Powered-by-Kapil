@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Indian Railways | New Delhi Junction</title><meta name="theme-color" content="#101718"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101718;color:#eee9d9;font:16px system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px);border-bottom:1px solid #314041}footer{border-top:1px solid #314041;border-bottom:0;color:#a7b7af;margin-top:26px}main{max-width:1500px;margin:auto;padding:24px clamp(16px,4vw,64px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,66px);line-height:1;letter-spacing:-.055em}h2{font-size:21px}small,.muted{color:#a7b7af}.mono,.tag,button,time,th{font-family:ui-monospace,Consolas,monospace}.tag{color:#efb65c;letter-spacing:.12em;font-size:13px;text-transform:uppercase}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:#efb65c}.clock{text-align:right;color:#efb65c}.toolbar,.actions,.levels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:18px}.panel{background:#192426;border:1px solid #374647;border-radius:12px;overflow:hidden}.pad{padding:18px}.scene{position:relative;background:#233638}.scene canvas{width:100%;display:block;aspect-ratio:960/480}.sceneLabel{position:absolute;top:14px;left:14px;background:#111b1be8;border:1px solid #46605a;border-radius:6px;padding:8px 10px}.sceneLabel b{display:block;color:#fae6b9}.sim{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;align-items:center}.sim strong{font-size:22px;color:#efb65c}.levels button{flex:1;min-width:44px}.levels .current{border-color:#efb65c;color:#efb65c}.levels .done{background:#294639}.levels{margin-top:13px}.titleRow{display:flex;justify-content:space-between;align-items:end;gap:12px}.xp{font-size:20px;color:#efb65c;white-space:nowrap}.caption{margin:0;color:#a7b7af}.sheet{width:100%;border-collapse:collapse;margin:4px 0 14px}.sheet th,.sheet td{text-align:left;padding:7px 4px;border-bottom:1px solid #394748;font-variant-numeric:tabular-nums}.sheet th{font-size:13px;color:#a7b7af}.sheet tr.active td{color:#a5efd3}.sheet td:last-child,.sheet th:last-child{text-align:right}.controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.controls label{flex:1;min-width:105px}label{display:block;color:#c5cec2;font-size:14px}input{width:100%;margin-top:5px;background:#101819;color:#f6eedb;border:1px solid #50605e;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer;padding:10px 12px;color:#e9eee4;background:#293639;border:1px solid #526463;border-radius:6px;font-weight:700;font-size:13px}button:hover:not(:disabled){filter:brightness(1.23)}button:disabled{opacity:.42;cursor:default}.primary{background:#efb65c;border-color:#efb65c;color:#1b2422}.notice{margin:12px 0 0;line-height:1.45;color:#d7dfd3}.good{color:#a5efd3}.bad{color:#ffc095}details{margin-top:16px;color:#c0cdc4}summary{cursor:pointer}details p{margin:8px 0 0}dialog{width:min(460px,calc(100% - 32px));background:#1d292a;border:1px solid #677a71;color:#f4ead4;padding:26px;border-radius:14px}dialog::backdrop{background:#0a1012c9;backdrop-filter:blur(4px)}#ticket{border:1px dashed #b1833b;background:#f1d59c;color:#28281f;padding:16px;margin:15px 0;border-radius:5px}#ticket b{font-size:25px;overflow-wrap:anywhere}#gateForm button{margin-top:14px}[hidden]{display:none!important}@media(max-width:880px){.layout{grid-template-columns:1fr}.titleRow{align-items:start}.clock{font-size:13px}}@media(max-width:420px){header{align-items:start}.sim{flex-wrap:wrap}footer{flex-wrap:wrap}}
+</style><style>
+.weather{padding:12px 16px;border-top:1px solid #374647;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.weather button[aria-pressed=true]{background:#43574f;border-color:#efb65c;color:#ffe0a9}
+.weather .tag{margin-right:4px}.sceneLabel{pointer-events:none}.scene{isolation:isolate}
+.weatherFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stationBadge{position:absolute;right:12px;bottom:10px;background:#111b1be8;padding:5px 9px;border:1px solid #526463;border-radius:4px;color:#f0d8a6;font-size:12px;pointer-events:none}
+.installBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.appHelp{font-size:14px}
+</style>
+<header><div><div class="brand"><span>◆</span> INDIAN RAILWAYS</div><small>New Delhi Junction</small></div><time class="clock" id="wall"></time></header>
+<main>
+<div class="titleRow"><div><p class="tag">Railway dispatch simulator</p><h1>New Delhi Junction</h1><p class="caption">Find the minimum number of platforms with a greedy sweep.</p></div><b class="xp mono" id="xp">0 XP</b></div>
+<div class="layout">
+<section aria-label="Station simulator">
+<div class="panel">
+<div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
+<div class="weather" id="weather" aria-label="Station weather"><span class="tag">Weather</span><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button data-weather="sun" aria-pressed="true">Sun</button><button data-weather="clouds" aria-pressed="false">Clouds</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="lightning" aria-pressed="false">Lightning</button><button data-weather="thunder" aria-pressed="false">Thunder</button></div><div class="sim"><div><strong class="mono" id="occupied">0</strong> <span class="muted">platforms occupied</span></div><div class="actions"><button id="play">Run timetable</button><button id="step">Step event</button><button id="replay">Rewind</button></div></div>
+</div>
+<nav class="levels" id="levels" aria-label="Levels"></nav>
+<details><summary>Greedy dispatcher’s guide</summary><p>Sort arrivals and departures by time. Add one occupied platform for each arrival and subtract one for each departure. If times tie, count the arrival first in this simulator. The highest occupancy is a lower bound because all those trains need platforms simultaneously. Reuse any free platform whenever possible to attain that bound.</p></details>
+</section>
+<section class="panel pad" aria-label="Level challenge">
+<p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
+<table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
+<form class="controls" id="answerForm"><label>Minimum platforms<input id="answer" type="number" min="1" max="9" required placeholder="Enter count"></label><button class="primary" id="submit">Confirm</button></form>
+<p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p>
+<div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next level</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
+</section>
+</div>
+</main>
+<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Ticket gate</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><button id="sound" aria-pressed="false">Sound off</button><button id="reset">Reset</button><button id="logoff">Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
+<dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><button id="enter" class="primary" hidden>Enter station</button></dialog>
+<dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const scenarios=[
+ ['Local service','Find the peak when two local trains overlap.',[[0,12],[8,21],[24,33]]],
+ ['Morning junction','Some platforms can be reused before the morning rush ends.',[[0,12],[3,18],[8,23],[15,28],[24,34]]],
+ ['Same-minute transfer','An arrival at the same minute as a departure is counted first.',[[0,10],[4,10],[10,21],[10,25],[22,34]]],
+ ['Express crossing','A long-stay train occupies a platform through several express services.',[[0,36],[1,10],[3,21],[6,18],[8,14],[19,25],[21,30]]],
+ ['Grand terminal','Sweep the entire timetable and watch for multiple peaks.',[[0,5],[1,7],[3,13],[5,16],[7,22],[8,20],[10,25],[12,28],[20,32]]]
+];
+const colors=['#c46750','#4cb4ae','#dfab4d','#7d9ccb','#bd83aa','#69ad75','#9b88c6','#c59562','#7baac1'];
+const KEY='kapil-platform-control-v1';
+let profiles={};try{profiles=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+let name='',profile=null,level=0,events=[],cursor=0,peak=0,running=false,timer,held=new Map(),motions=[],lastAudio,sound=false,issuedAt=0;
+const hhmm=m=>String(Math.floor((540+m)/60)).padStart(2,'0')+':'+String((540+m)%60).padStart(2,'0');
+const trainId=i=>'KR-'+(101+level*10+i);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(profiles))}catch{}}
+function clock(){const d=new Date();get('wall').textContent=d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+'  ·  '+d.toLocaleTimeString();get('wall').dateTime=d.toISOString()}
+clock();setInterval(clock,1000);
+function schedule(rows){return rows.flatMap(([a,d],i)=>[{m:a,i,delta:1},{m:d,i,delta:-1}]).sort((a,b)=>a.m-b.m||b.delta-a.delta||a.i-b.i)}
+function minimum(rows){let current=0,high=0;for(const e of schedule(rows)){current+=e.delta;high=Math.max(high,current)}return high}
+function stop(){running=false;clearInterval(timer);get('play').textContent='Run timetable'}
+function refresh(){
+ get('xp').textContent=(profile?.done.length||0)*100+' XP';
+ get('levels').replaceChildren(...scenarios.map((s,i)=>{const b=document.createElement('button');b.textContent='L'+(i+1)+(profile?.done.includes(i)?' ✓':'');b.title=s[0];b.disabled=!profile||(i>0&&!profile.done.includes(i-1));b.className=(i===level?'current ':'')+(profile?.done.includes(i)?'done':'');if(i===level)b.setAttribute('aria-current','step');b.onclick=()=>load(i);return b}));
+ const passed=profile?.done.includes(level);
+ get('next').hidden=!passed||level===4;
+ get('certificate').hidden=profile?.done.length!==5;
+ get('submit').disabled=!profile||!!passed;get('answer').disabled=!profile||!!passed;
+}
+function rewind(){
+ stop();cursor=0;peak=0;held.clear();motions=[];get('simTime').textContent='08:54';get('occupied').textContent='0';
+ get('event').textContent='Station ready. First arrival at 09:00.';
+ get('board').querySelectorAll('tr').forEach(row=>row.classList.remove('active'));
+ get('play').disabled=get('step').disabled=!profile;
+}
+function load(i){
+ level=i;const [title,brief,rows]=scenarios[i];events=schedule(rows);
+ get('levelLabel').textContent='Level '+(i+1)+' of 5';get('mission').textContent=title;get('brief').textContent=brief;
+ get('board').innerHTML=rows.map(([a,d],n)=>'<tr><td><span style="color:'+colors[n]+'">●</span> '+trainId(n)+'</td><td>'+hhmm(a)+'</td><td>'+hhmm(d)+'</td></tr>').join('');
+ get('answer').value='';get('feedback').className='notice';
+ get('feedback').textContent=profile?.done.includes(i)?'Cleared · '+minimum(rows)+' platforms · 100 XP':'Count the maximum number of trains at the station together.';
+ rewind();refresh();
+}
+function tone(arrival){if(!sound||!lastAudio)return;const t=lastAudio.currentTime;for(const f of (arrival?[164,219]:[196,261])){const o=lastAudio.createOscillator(),g=lastAudio.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(lastAudio.destination);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.055,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.start(t);o.stop(t+.57)}}
+function step(){
+ if(!profile||cursor>=events.length)return;
+ const e=events[cursor++];let lane=held.get(e.i);const start=performance.now();
+ if(e.delta>0){lane=0;while([...held.values()].includes(lane))lane++;held.set(e.i,lane)}else held.delete(e.i);
+ motions=motions.filter(m=>m.i!==e.i);
+ motions.push({i:e.i,lane,arrival:e.delta>0,start});
+ peak=Math.max(peak,held.size);tone(e.delta>0);
+ get('simTime').textContent=hhmm(e.m);get('occupied').textContent=held.size;
+ get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('active',held.has(i)));
+ get('event').textContent=trainId(e.i)+(e.delta>0?' arrived at':' departed from')+' platform '+(lane+1)+'.'+(cursor===events.length?' Timetable complete. Peak: '+peak+'.':'');
+ if(cursor===events.length){stop();get('play').disabled=get('step').disabled=true}
+}
+get('play').onclick=()=>{if(running){stop();return}running=true;get('play').textContent='Pause';step();if(running)timer=setInterval(step,1450)};
+get('step').onclick=()=>{stop();step()};get('replay').onclick=rewind;
+get('answerForm').onsubmit=e=>{
+ e.preventDefault();if(!profile||profile.done.includes(level))return;
+ const guess=Number(get('answer').value), correct=minimum(scenarios[level][2]),f=get('feedback');
+ f.className='notice '+(guess===correct?'good':'bad');
+ if(guess!==correct){f.textContent=guess<correct?'At least one moment needs more platforms. Sweep the events and check the peak.':'Look for departures that free a platform before the next arrival. Check the peak again.';return}
+ profile.done.push(level);if(profile.done.length===5)profile.completedAt=new Date().toISOString();save();
+ f.textContent='Correct. Peak occupancy is '+correct+' · +100 XP.';refresh();
+};
+get('next').onclick=()=>load(level+1);
+function gate(){stop();name='';profile=null;get('learner').textContent='Ticket gate';get('gateForm').hidden=false;get('ticket').hidden=get('enter').hidden=true;get('name').value='';load(0);get('gate').showModal()}
+get('gate').addEventListener('cancel',e=>e.preventDefault());
+get('gateForm').onsubmit=e=>{
+ e.preventDefault();name=get('name').value.trim();if(!name){get('name').focus();return}
+ issuedAt=Date.now();const box=get('ticket'),who=document.createElement('b');who.textContent=name;
+ box.replaceChildren('NEW DELHI JUNCTION · ADMIT ONE',document.createElement('br'),who,document.createElement('br'),new Date(issuedAt).toLocaleString());
+ box.hidden=get('enter').hidden=false;get('gateForm').hidden=true;get('enter').focus();
+};
+get('enter').onclick=()=>{
+ const key='learner:'+name.toLocaleLowerCase();profile=profiles[key]||(profiles[key]={done:[]});
+ get('learner').textContent=name+' · Platform ticket holder';get('gate').close();load(Math.min(profile.done.length,4));
+};
+get('logoff').onclick=gate;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
+get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;save();load(0)};
+get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
+get('certificate').onclick=()=>{
+ if(profile?.done.length!==5)return;
+ const c=document.createElement('canvas');c.width=1600;c.height=1100;const p=c.getContext('2d');
+ p.fillStyle='#122322';p.fillRect(0,0,1600,1100);p.strokeStyle='#e7b562';p.lineWidth=4;p.strokeRect(45,45,1510,1010);p.lineWidth=1;p.strokeRect(58,58,1484,984);
+ p.textAlign='center';p.fillStyle='#e7b562';p.font='bold 30px monospace';p.fillText('INDIAN RAILWAYS  /  NEW DELHI JUNCTION',800,165);
+ p.fillStyle='#f1ebd9';p.font='bold 85px Georgia';p.fillText('Certificate of Completion',800,320,1400);
+ p.font='32px sans-serif';p.fillText('Awarded to',800,415);
+ p.font='bold 83px Georgia';p.fillText(name,800,535,1320);
+ p.font='36px sans-serif';p.fillText('Minimum Number of Railway Platforms',800,660);
+ p.font='26px sans-serif';p.fillText('Greedy Approach  ·  5 of 5 levels completed',800,718);
+ p.fillStyle='#e7b562';p.font='bold 57px monospace';p.fillText('500 XP EARNED',800,830);
+ p.fillStyle='#f1ebd9';p.font='25px sans-serif';p.fillText(new Date(profile.completedAt).toLocaleString(),800,915);
+ p.fillText('Powered By Kapil',800,990);
+ c.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='New-Delhi-Junction-Certificate.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png');
+};
+</script>
+<script>
+const c=get('yard'),ctx=c.getContext('2d');
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function line(x,y,a,b,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function label(s,x,y,color,size=13){ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.fillText(s,x,y)}
+const background=document.createElement('canvas');background.width=960;background.height=480;
+function station(){
+ const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'#294750');g.addColorStop(1,'#8f9b7c');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
+ circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#526b66');
+ poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#3e5750');
+ for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],i%2?'#324e43':'#3a584b')}
+ box(0,133,960,347,'#4a4b42');box(0,127,960,8,'#333e36');
+ box(305,81,350,50,'#7b6c52');poly([[282,83],[316,57],[644,57],[678,83]],'#313d3c');line(282,83,678,83,'#e6b16b',3);
+ box(363,88,233,29,'#243b36');label('NEW DELHI JUNCTION',381,108,'#f0d8a6',18);
+ for(const x of [321,613]){box(x,92,22,30,'#424946');box(x+3,96,16,17,'#dbb779');line(x+11,96,x+11,113,'#675845')}
+ circle(709,82,19,'#263935');circle(709,82,15,'#f1e2b9');line(709,82,709,72,'#293936',2);line(709,82,718,82,'#293936',2);
+ for(let i=0;i<6;i++){
+  const y=161+i*52;
+  box(0,y-12,960,30,'#333733');
+  for(let x=0;x<960;x+=17){box(x,y-8,5,23,'#685e4a');box(x+1,y-7,2,19,'#81735a')}
+  for(const dy of [-4,9]){line(0,y+dy,960,y+dy,'#161e1e',4);line(0,y+dy-1,960,y+dy-1,'#81918a',1)}
+  box(82,y+18,793,23,'#777b6b');box(82,y+18,793,3,'#c8b27b');box(82,y+39,793,3,'#323e37');
+  for(let x=86;x<868;x+=24)box(x,y+22,12,1,'#e2bc59');
+  for(const x of [174,781]){
+   line(x,y+25,x,y+38,'#303d36',2);box(x-14,y+20,30,15,'#243c38');label('P'+(i+1),x-8,y+31,'#e5d9b8',10);
+  }
+  for(const x of [32,922]){box(x,y-7,4,27,'#7d8780');box(x-4,y-15,12,18,'#1c2927')}
+ }
+}
+station();background.getContext('2d').drawImage(c,0,0);
+function carriage(x,y,w,paint,cab){
+ box(x+9,y+19,w-15,7,'#111b1b');
+ for(const wheel of [x+18,x+w-20]){circle(wheel,y+26,5,'#142121');circle(wheel,y+26,2,'#83938c')}
+ const nose=cab?10:3;
+ poly([[x,y+4],[x+5,y],[x+w-nose,y],[x+w,y+9],[x+w,y+23],[x,y+23]],paint);
+ box(x+2,y+17,w-4,3,'#e9d5a0');box(x+6,y+4,w-nose-7,2,'#ffeed045');
+ if(cab){box(x+w-34,y+7,19,7,'#253c40');box(x+w-11,y+11,7,4,'#c8e0ce');circle(x+w-3,y+20,2,'#fff4b4')}
+ else for(let dx=10;dx<w-15;dx+=17){box(x+dx,y+7,12,7,'#263b3d');box(x+dx+1,y+8,10,2,'#a7c9c481')}
+}
+function train(i,lane,x){
+ const y=161+52*lane-17,paint=colors[i];box(x+3,y+25,314,5,'#121d1b91');
+ for(let n=0;n<3;n++){const left=x+108*n;carriage(left,y,102,paint,n===2);if(n<2)box(left+102,y+19,6,4,'#192522')}
+ label(trainId(i),x+230,y+15,'#182b2a',9)
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(now){
+ ctx.drawImage(background,0,0);
+ for(let lane=0;lane<6;lane++){
+  const y=161+52*lane;const inUse=[...held.values()].includes(lane);
+  circle(34,y-9,3,inUse?'#f08058':'#60d8a0');circle(924,y-9,3,inUse?'#f08058':'#60d8a0');
+ }
+ for(const [i,lane] of held)if(!motions.some(m=>m.i===i))train(i,lane,341);
+ for(const m of motions){
+  const t=reduced?1:Math.min(1,(now-m.start)/1050);
+  const x=m.arrival?-333+674*(1-(1-t)**3):341+665*t*t;
+  train(m.i,m.lane,x);
+ }
+ motions=motions.filter(m=>!reduced&&now-m.start<1050);
+ requestAnimationFrame(draw);
+}
+gate();requestAnimationFrame(draw);
+</script><script>
+const fx=get('weatherCanvas'), f=fx.getContext('2d');
+const conditions={night:false,rain:false,clouds:false,lightning:false,thunder:false};
+const drops=Array.from({length:105},()=>({x:Math.random()*1040,y:Math.random()*480,s:180+Math.random()*340}));
+let lastFrame=0,nextStrike=Infinity,nextThunder=Infinity,flashAt=-Infinity;
+function rumble(){
+ if(!sound||!lastAudio||lastAudio.state!=='running')return;
+ const rate=lastAudio.sampleRate,b=lastAudio.createBuffer(1,Math.ceil(rate*1.55),rate),a=b.getChannelData(0);
+ let low=0;for(let i=0;i<a.length;i++){low=.95*low+.05*(Math.random()*2-1);a[i]=low*(1-i/a.length)**2}
+ const source=lastAudio.createBufferSource(),gain=lastAudio.createGain();
+ source.buffer=b;gain.gain.value=.85;source.connect(gain);gain.connect(lastAudio.destination);source.start();
+}
+let rainSource, rainGain;
+function rainAudio(){
+ if(!lastAudio)return;
+ if(!sound||!conditions.rain){
+  if(rainSource){rainSource.stop();rainSource.disconnect();rainGain.disconnect();rainSource=null}
+  return;
+ }
+ if(rainSource)return;
+ const rate=lastAudio.sampleRate,b=lastAudio.createBuffer(1,rate*2,rate),a=b.getChannelData(0);
+ for(let i=1;i<a.length;i++)a[i]=.45*a[i-1]+.36*(Math.random()*2-1);
+ rainSource=lastAudio.createBufferSource();rainGain=lastAudio.createGain();rainGain.gain.value=.13;
+ rainSource.buffer=b;rainSource.loop=true;rainSource.connect(rainGain);rainGain.connect(lastAudio.destination);rainSource.start();
+}
+const audioToggle=get('sound').onclick;
+get('sound').onclick=async()=>{await audioToggle();rainAudio()};
+const signOut=get('logoff').onclick;
+get('logoff').onclick=()=>{if(sound)get('sound').onclick();signOut()};
+function setWeather(k){
+ const now=performance.now();
+ if(k==='day'||k==='night'){conditions.night=k==='night'}
+ else if(k==='sun'){
+  Object.assign(conditions,{night:false,rain:false,clouds:false,lightning:false,thunder:false});
+  nextStrike=nextThunder=Infinity;flashAt=-Infinity;
+ }else{
+  conditions[k]=!conditions[k];
+  if(k==='lightning'){nextStrike=conditions.lightning?now+400:Infinity;flashAt=-Infinity}
+  if(k==='thunder'){
+   nextThunder=conditions.thunder?(conditions.lightning?Infinity:now+500):Infinity;
+   if(conditions.thunder&&!sound)get('sound').onclick();
+  }
+ }
+ for(const b of get('weather').querySelectorAll('button')){
+  const w=b.dataset.weather,enabled=w==='day'?!conditions.night:w==='sun'?Object.values(conditions).every(v=>!v):conditions[w];
+  b.setAttribute('aria-pressed',String(enabled));
+ }
+ rainAudio();
+}
+get('weather').addEventListener('click',e=>{const key=e.target.dataset.weather;if(key)setWeather(key)});
+function glow(x,y,r,inner,outer){
+ const g=f.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,inner);g.addColorStop(1,outer);
+ f.fillStyle=g;f.fillRect(x-r,y-r,r*2,r*2);
+}
+function atmosphere(now){
+ const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;f.clearRect(0,0,960,480);
+ if(conditions.night){
+  f.fillStyle='#101632bd';f.fillRect(0,0,960,480);
+  f.fillStyle='#c3d9f0';for(let i=0;i<32;i++)f.fillRect((i*73+19)%940,(i*13)%54,1+i%2,1+i%2);
+  glow(776,48,42,'#d2e4ff80','#add9ff00');
+  for(const x of [174,781])for(let i=0;i<6;i++){
+   const y=192+i*52;glow(x,y,32,'#ffd07248','#ffbd5b00');
+   f.fillStyle='#ffe3ac';f.fillRect(x-5,y-7,10,2);
+  }
+  for(const [i,lane] of held){
+   const motion=motions.find(m=>m.i===i);const t=motion?Math.min(1,(now-motion.start)/1050):1;
+   const x=motion&&!reduced?-333+674*(1-(1-t)**3):341;
+   glow(x+318,168+lane*52,32,'#fff5b97f','#fff5b900');
+  }
+ }
+ if(conditions.clouds||conditions.rain){
+  for(let i=0;i<9;i++){
+   const x=(i*146+(reduced?0:now*.014))%1120-80,y=25+(i*17)%51;
+   f.fillStyle=conditions.rain?'#3f4e5bb8':conditions.night?'#5c66806e':'#ced8da82';
+   f.beginPath();f.ellipse(x,y,76,17,0,0,Math.PI*2);f.ellipse(x+28,y-11,44,17,0,0,Math.PI*2);f.fill();
+  }
+ }
+ if(conditions.rain){
+  f.fillStyle='#3b587a34';f.fillRect(0,0,960,480);
+  f.beginPath();f.strokeStyle='#c5e3f291';f.lineWidth=1.2;
+  for(const d of drops){
+   if(!reduced){d.y=(d.y+d.s*dt)%480;d.x=(d.x-d.s*dt*.26+1040)%1040}
+   f.moveTo(d.x,d.y);f.lineTo(d.x-5,d.y+17);
+  }
+  f.stroke();
+ }
+ if(conditions.lightning&&now>=nextStrike){
+  flashAt=now;nextStrike=now+3300+Math.random()*4200;
+  if(conditions.thunder)nextThunder=now+440;
+ }
+ if(!conditions.lightning&&conditions.thunder&&nextThunder===Infinity)nextThunder=now+800;
+ if(conditions.thunder&&now>=nextThunder){
+  rumble();nextThunder=conditions.lightning?Infinity:now+4300+Math.random()*3300;
+ }
+ const flash=now-flashAt;
+ if(conditions.lightning&&!reduced&&flash>=0&&flash<200){
+  f.fillStyle='rgba(206,224,255,'+(.14*(1-flash/200))+')';f.fillRect(0,0,960,480);
+  f.strokeStyle='#e2efff';f.lineWidth=2.2;f.beginPath();
+  f.moveTo(841,0);f.lineTo(819,19);f.lineTo(830,23);f.lineTo(806,50);f.lineTo(814,52);f.lineTo(793,78);f.stroke();
+ }
+ requestAnimationFrame(atmosphere);
+}
+requestAnimationFrame(atmosphere);
+let installPrompt;
+const install=get('install'), appHelp=get('appHelp');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;install.textContent='Install app'});
+window.addEventListener('appinstalled',()=>{installPrompt=null;install.hidden=true;appHelp.hidden=true});
+install.onclick=async()=>{
+ if(installPrompt){await installPrompt.prompt();installPrompt=null;return}
+ appHelp.hidden=!appHelp.hidden;
+};
+if(matchMedia('(display-mode: standalone)').matches)install.hidden=true;
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',async()=>{
+  try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;get('offlineStatus').textContent='Offline ready'}
+  catch{get('offlineStatus').textContent='Offline setup unavailable'}
+ });
+}
+</script></html>
