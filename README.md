@@ -1,6 +1,6 @@
-# Indian Railways | New Delhi Junction
+# Rail Command India
 
-An animated railway dispatch game for learning the greedy minimum-platforms algorithm. Powered By Kapil.
+An animated railway dispatch game for learning the greedy minimum-platforms algorithm. Travel through New Delhi, Bengaluru, Chennai, Kolkata, and Mumbai. Powered By Kapil.
 
 Run the timetable or step through train movements manually. Solve all five levels to unlock a personalized 500 XP certificate. Learner progress is stored on the device. Audio is opt-in through **Sound** or **Thunder**.
 
