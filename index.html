@@ -10,6 +10,11 @@
 .stationBadge{position:absolute;right:12px;bottom:10px;background:#111b1be8;padding:5px 9px;border:1px solid #526463;border-radius:4px;color:#f0d8a6;font-size:12px;pointer-events:none}
 .installBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.appHelp{font-size:14px}
 .demoSchedule td,.demoSchedule th{padding:10px 4px}.demoNote{min-height:3em}.welcome h2{font-size:clamp(24px,4vw,40px)}.welcomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:20px 0 4px}.welcomeGrid button{text-align:left;min-height:94px;padding:14px}.welcomeGrid b,.welcomeGrid span{display:block}.welcomeGrid b{font:700 17px system-ui,sans-serif;margin:5px 0}.welcomeGrid span{font-size:12px}.welcomeGrid button:disabled{cursor:default}
+.announcementBoard{padding:14px 16px;background:#16180f;border-top:1px solid #374647}
+.ledDisplay{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 13px;border:1px solid #554026;border-radius:6px;background:radial-gradient(circle,#4d331f 0.75px,transparent 1px) 0 0/4px 4px,#1a130b;color:#ffc36a}
+.ledLanguage{min-width:3rem;text-align:center;font-size:13px;font-weight:800;padding:4px 6px;border-radius:4px;background:#49301b;color:#ffe0a3}
+.ledMessage{margin:0;color:#ffd078;font:700 clamp(15px,2vw,22px)/1.4 system-ui,sans-serif;text-shadow:0 0 11px #ed920566;overflow-wrap:anywhere}
+.announcementBoard .tag{display:block;margin:0 0 7px}
 </style>
 <header><div><div class="brand"><span>◆</span> INDIAN RAILWAYS</div><small>New Delhi Junction</small></div><time class="clock" id="wall"></time></header>
 <main>
@@ -23,6 +28,10 @@
 <section aria-label="Station simulator">
 <div class="panel">
 <div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
+<section class="announcementBoard" aria-labelledby="announcementTitle">
+<span class="tag" id="announcementTitle">Platform announcements</span>
+<div class="ledDisplay"><span class="ledLanguage mono" id="ledLanguage" aria-hidden="true">NDLS</span><p class="ledMessage" id="ledMessage" role="status" aria-live="polite" aria-atomic="true">Waiting for the next train movement</p></div>
+</section>
 <div class="weather" id="weather" aria-label="Station weather"><span class="tag">Weather</span><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button data-weather="sun" aria-pressed="true">Sun</button><button data-weather="clouds" aria-pressed="false">Clouds</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="lightning" aria-pressed="false">Lightning</button><button data-weather="thunder" aria-pressed="false">Thunder</button></div><div class="sim"><div><strong class="mono" id="occupied">0</strong> <span class="muted">platforms occupied</span></div><div class="actions" id="dispatchControls" hidden><button id="play">Run timetable</button><button id="step">Step event</button><button id="replay">Rewind</button></div></div>
 </div>
 <nav class="levels" id="levels" hidden aria-label="Levels"></nav>
@@ -253,8 +262,38 @@ const demoLength=104;
 let demoStart=null,demoTick=-1,lastDemoTime=null;
 let stationBus,announcementCursor=0,audioGeneration=0,announcementQueue=Promise.resolve();
 const recordingBuffers=new Map();
+const announcementLanguages=['hi','en'];
+let boardCues=[],silentBoardCursor=0;
+function boardText(trainId,lane,arrival,language){
+ const platform=lane+1;
+ if(language==='hi'){
+  const number='१२३४५६'[lane];
+  return 'गाड़ी '+trainId+' · प्लेटफॉर्म '+number+' '+(arrival?'पर आ रही है':'से प्रस्थान कर रही है');
+ }
+ return 'Train '+trainId+' · '+(arrival?'Arriving at':'Departing from')+' platform '+platform;
+}
+function queueBoardCue(trainId,lane,arrival,language,start,audio=null){
+ boardCues.push({message:boardText(trainId,lane,arrival,language),language,start,audio});
+}
+function updateAnnouncementBoard(now){
+ let cue;
+ while(boardCues.length){
+  const next=boardCues[0];
+  const time=next.audio?next.audio.currentTime:now/1000;
+  if(time<next.start)break;
+  cue=boardCues.shift();
+ }
+ if(!cue)return;
+ get('ledLanguage').textContent=cue.language==='hi'?'हिंदी':'ENG';
+ const message=get('ledMessage');message.lang=cue.language;message.textContent=cue.message;
+}
+function clearAnnouncementBoard(){
+ boardCues=[];silentBoardCursor=0;
+ get('ledLanguage').textContent='NDLS';
+ const message=get('ledMessage');message.lang='en';message.textContent='Waiting for the next train movement';
+}
 function stopStationAudio(){
- audioGeneration++;announcementCursor=0;announcementQueue=Promise.resolve();
+ audioGeneration++;announcementCursor=0;announcementQueue=Promise.resolve();clearAnnouncementBoard();
  if(stationBus){stationBus.disconnect();stationBus=null}
 }
 function horn(audio,bus,arrival){
@@ -296,14 +335,21 @@ function announcementParts(audio,trainId,lane,arrival){
  const digits=Array.from(trainId.match(/\d/g)||[],Number);
  const prefix=trainId.startsWith('NDLS')?10:11;
  const action=arrival?'arrival':'departure';
- return ['hi','en'].map(language=>Promise.all([
+ return announcementLanguages.map(language=>Promise.all([
   ...[prefix,...digits].map(index=>recording(audio,language+'-number',index)),
   recording(audio,language+'-'+action,lane)
  ]));
 }
 function playStationAudio(trainId,lane,arrival){
  const audio=lastAudio;
- if(!sound||audio?.state!=='running'||document.hidden)return;
+ if(document.hidden)return;
+ if(!sound||audio?.state!=='running'){
+  const start=Math.max(performance.now()/1000,silentBoardCursor);
+  queueBoardCue(trainId,lane,arrival,'hi',start);
+  queueBoardCue(trainId,lane,arrival,'en',start+.71);
+  silentBoardCursor=start+1.42;
+  return;
+ }
  if(!stationBus){
   stationBus=audio.createGain();stationBus.gain.value=.56;stationBus.connect(audio.destination);
  }
@@ -315,9 +361,10 @@ function playStationAudio(trainId,lane,arrival){
   const languages=await parts;
   if(generation!==audioGeneration||!sound||document.hidden)return;
   let start=Math.max(when,announcementCursor,audio.currentTime);
-  for(const language of languages){
-   if(language.some(clip=>!clip))continue;
-   for(const {buffer,offset,duration} of language){
+  for(const [i,clips] of languages.entries()){
+   queueBoardCue(trainId,lane,arrival,announcementLanguages[i],start,audio);
+   if(clips.some(clip=>!clip)){start+=.71;continue}
+   for(const {buffer,offset,duration} of clips){
     const speaker=audio.createBufferSource();
     speaker.buffer=buffer;speaker.playbackRate.value=1.08;
     speaker.connect(bus);speaker.start(start,offset,duration);
@@ -333,7 +380,7 @@ function playStationAudio(trainId,lane,arrival){
 function playDemoEvents(now){
  const previous=lastDemoTime;
  lastDemoTime=now;
- if(!sound||previous===null||document.hidden||now-previous>850)return;
+ if(previous===null||document.hidden||now-previous>850)return;
  const start=demoStart+Math.floor((now-demoStart)/(demoLength*1000))*demoLength*1000;
  for(const train of demoTrains){
   const arrival=start+train.start*1000,departure=start+train.leave*1000;
@@ -371,7 +418,7 @@ function demoFrame(now){
  get('demoEvent').textContent=approaching.length?approaching.map(item=>item.id+' approaching from the '+(item.direction===1?'left':'right')).join(' · '):stopped.length?(stopped.length+' '+(stopped.length===1?'train at a platform':'trains at platforms')):'Tracks clear';
 }
 function draw(now){
- ctx.drawImage(background,0,0);
+ updateAnnouncementBoard(now);ctx.drawImage(background,0,0);
  if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
  if(!get('welcome').hidden){requestAnimationFrame(draw);return}
  for(let lane=0;lane<6;lane++){
@@ -414,7 +461,7 @@ function rainAudio(){
  rainSource.buffer=b;rainSource.loop=true;rainSource.connect(rainGain);rainGain.connect(lastAudio.destination);rainSource.start();
 }
 const audioToggle=get('sound').onclick;
-get('sound').onclick=async()=>{await audioToggle();rainAudio();if(!sound)stopStationAudio()};
+get('sound').onclick=async()=>{const before=sound;await audioToggle();rainAudio();if(before!==sound)stopStationAudio()};
 const signOut=get('logoff').onclick;
 get('logoff').onclick=()=>{if(sound)get('sound').onclick();signOut()};
 function setWeather(k){
