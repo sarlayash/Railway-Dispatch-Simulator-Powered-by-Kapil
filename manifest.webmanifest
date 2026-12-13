@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Indian Railways | New Delhi Junction",
+  "short_name": "New Delhi Junction",
+  "description": "An offline railway dispatch game · Powered By Kapil",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101718",
+  "theme_color": "#101718",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
