@@ -9,20 +9,33 @@
 .weatherFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stationBadge{position:absolute;right:12px;bottom:10px;background:#111b1be8;padding:5px 9px;border:1px solid #526463;border-radius:4px;color:#f0d8a6;font-size:12px;pointer-events:none}
 .installBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.appHelp{font-size:14px}
+.demoSchedule td,.demoSchedule th{padding:10px 4px}.demoNote{min-height:3em}.welcome h2{font-size:clamp(24px,4vw,40px)}.welcomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:20px 0 4px}.welcomeGrid button{text-align:left;min-height:94px;padding:14px}.welcomeGrid b,.welcomeGrid span{display:block}.welcomeGrid b{font:700 17px system-ui,sans-serif;margin:5px 0}.welcomeGrid span{font-size:12px}.welcomeGrid button:disabled{cursor:default}
 </style>
 <header><div><div class="brand"><span>◆</span> INDIAN RAILWAYS</div><small>New Delhi Junction</small></div><time class="clock" id="wall"></time></header>
 <main>
-<div class="titleRow"><div><p class="tag">Railway dispatch simulator</p><h1>New Delhi Junction</h1><p class="caption">Find the minimum number of platforms with a greedy sweep.</p></div><b class="xp mono" id="xp">0 XP</b></div>
-<div class="layout">
+<div class="titleRow"><div><p class="tag">Railway dispatch simulator</p><h1>New Delhi Junction</h1><p class="caption">Find the minimum number of platforms with a greedy sweep.</p></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
+<section class="panel pad welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
+<p class="tag">Dispatcher briefing</p><h2 id="welcomeTitle" tabindex="-1">Welcome to New Delhi Junction</h2>
+<p id="welcomeName"></p><p class="muted">Find the minimum number of platforms in each timetable. Clear a level to unlock the next one.</p>
+<div class="welcomeGrid" id="welcomeLevels"></div>
+</section>
+<div class="layout" id="stationLayout">
 <section aria-label="Station simulator">
 <div class="panel">
 <div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
-<div class="weather" id="weather" aria-label="Station weather"><span class="tag">Weather</span><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button data-weather="sun" aria-pressed="true">Sun</button><button data-weather="clouds" aria-pressed="false">Clouds</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="lightning" aria-pressed="false">Lightning</button><button data-weather="thunder" aria-pressed="false">Thunder</button></div><div class="sim"><div><strong class="mono" id="occupied">0</strong> <span class="muted">platforms occupied</span></div><div class="actions"><button id="play">Run timetable</button><button id="step">Step event</button><button id="replay">Rewind</button></div></div>
+<div class="weather" id="weather" aria-label="Station weather"><span class="tag">Weather</span><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button data-weather="sun" aria-pressed="true">Sun</button><button data-weather="clouds" aria-pressed="false">Clouds</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="lightning" aria-pressed="false">Lightning</button><button data-weather="thunder" aria-pressed="false">Thunder</button></div><div class="sim"><div><strong class="mono" id="occupied">0</strong> <span class="muted">platforms occupied</span></div><div class="actions" id="dispatchControls" hidden><button id="play">Run timetable</button><button id="step">Step event</button><button id="replay">Rewind</button></div></div>
 </div>
-<nav class="levels" id="levels" aria-label="Levels"></nav>
+<nav class="levels" id="levels" hidden aria-label="Levels"></nav>
 <details><summary>Greedy dispatcher’s guide</summary><p>Sort arrivals and departures by time. Add one occupied platform for each arrival and subtract one for each departure. If times tie, count the arrival first in this simulator. The highest occupancy is a lower bound because all those trains need platforms simultaneously. Reuse any free platform whenever possible to attain that bound.</p></details>
 </section>
-<section class="panel pad" aria-label="Level challenge">
+<section class="panel pad" id="demoPanel" aria-labelledby="demoTitle">
+<p class="tag">Level 0 · Station intro</p><h2 id="demoTitle">Two-way arrivals</h2>
+<p class="muted">Watch trains approach from both ends, stop at their platforms, and continue through the junction.</p>
+<table class="sheet demoSchedule"><thead><tr><th>Train</th><th>Approach</th><th>Platform</th><th>Status</th></tr></thead><tbody id="demoBoard"></tbody></table>
+<p class="mono demoNote" id="demoEvent">Waiting for the first arrivals.</p>
+<button class="primary" id="openGate">Play challenge</button>
+</section>
+<section class="panel pad" id="challenge" hidden aria-label="Level challenge">
 <p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
 <table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
 <form class="controls" id="answerForm"><label>Minimum platforms<input id="answer" type="number" min="1" max="9" required placeholder="Enter count"></label><button class="primary" id="submit">Confirm</button></form>
@@ -31,8 +44,8 @@
 </section>
 </div>
 </main>
-<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Ticket gate</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><button id="sound" aria-pressed="false">Sound off</button><button id="reset">Reset</button><button id="logoff">Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
-<dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><button id="enter" class="primary" hidden>Enter station</button></dialog>
+<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><button id="sound" aria-pressed="false">Sound off</button><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
+<dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><div class="actions"><button id="enter" class="primary" hidden>Enter station</button><button id="backToIntro" type="button">Back to intro</button></div></dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
 <script>
 'use strict';
@@ -70,8 +83,31 @@ function rewind(){
  get('board').querySelectorAll('tr').forEach(row=>row.classList.remove('active'));
  get('play').disabled=get('step').disabled=!profile;
 }
+function showView(view){
+ const intro=view==='intro', welcome=view==='welcome', challenge=view==='challenge';
+ get('stationLayout').hidden=welcome;
+ get('welcome').hidden=!welcome;
+ get('demoPanel').hidden=!intro;
+ get('challenge').hidden=get('dispatchControls').hidden=get('levels').hidden=!challenge;
+ get('xp').hidden=get('showWelcome').hidden=get('reset').hidden=get('logoff').hidden=intro;
+}
+function showWelcome(){
+ stop();showView('welcome');refresh();
+ get('welcomeName').textContent='Platform ticket issued to '+name+'.';
+ get('welcomeLevels').replaceChildren(...scenarios.map(([title],i)=>{
+  const b=document.createElement('button'),number=document.createElement('span'),label=document.createElement('b'),status=document.createElement('span');
+  const done=profile.done.includes(i);
+  b.disabled=i>0&&!profile.done.includes(i-1);
+  number.textContent='LEVEL '+(i+1);label.textContent=title;
+  status.textContent=done?'Completed · 100 XP':b.disabled?'Locked':'Play level';
+  if(!b.disabled&&!done)b.classList.add('primary');
+  b.append(number,label,status);b.onclick=()=>load(i);return b;
+ }));
+ get('welcomeTitle').focus();
+}
+get('showWelcome').onclick=showWelcome;
 function load(i){
- level=i;const [title,brief,rows]=scenarios[i];events=schedule(rows);
+ showView('challenge');level=i;const [title,brief,rows]=scenarios[i];events=schedule(rows);
  get('levelLabel').textContent='Level '+(i+1)+' of 5';get('mission').textContent=title;get('brief').textContent=brief;
  get('board').innerHTML=rows.map(([a,d],n)=>'<tr><td><span style="color:'+colors[n]+'">●</span> '+trainId(n)+'</td><td>'+hhmm(a)+'</td><td>'+hhmm(d)+'</td></tr>').join('');
  get('answer').value='';get('feedback').className='notice';
@@ -102,8 +138,16 @@ get('answerForm').onsubmit=e=>{
  f.textContent='Correct. Peak occupancy is '+correct+' · +100 XP.';refresh();
 };
 get('next').onclick=()=>load(level+1);
-function gate(){stop();name='';profile=null;get('learner').textContent='Ticket gate';get('gateForm').hidden=false;get('ticket').hidden=get('enter').hidden=true;get('name').value='';load(0);get('gate').showModal()}
-get('gate').addEventListener('cancel',e=>e.preventDefault());
+function gate(){
+ get('gateForm').hidden=false;get('ticket').hidden=get('enter').hidden=true;
+ get('name').value='';get('gate').showModal();
+}
+get('openGate').onclick=gate;
+get('backToIntro').onclick=()=>get('gate').close();
+function showIntro(){
+ stop();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;
+ get('learner').textContent='Level 0 · Station intro';showView('intro');
+}
 get('gateForm').onsubmit=e=>{
  e.preventDefault();name=get('name').value.trim();if(!name){get('name').focus();return}
  issuedAt=Date.now();const box=get('ticket'),who=document.createElement('b');who.textContent=name;
@@ -112,9 +156,9 @@ get('gateForm').onsubmit=e=>{
 };
 get('enter').onclick=()=>{
  const key='learner:'+name.toLocaleLowerCase();profile=profiles[key]||(profiles[key]={done:[]});
- get('learner').textContent=name+' · Platform ticket holder';get('gate').close();load(Math.min(profile.done.length,4));
+ get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
 };
-get('logoff').onclick=gate;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
+get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
 get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;save();load(0)};
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
 get('certificate').onclick=()=>{
@@ -174,14 +218,55 @@ function carriage(x,y,w,paint,cab){
  if(cab){box(x+w-34,y+7,19,7,'#253c40');box(x+w-11,y+11,7,4,'#c8e0ce');circle(x+w-3,y+20,2,'#fff4b4')}
  else for(let dx=10;dx<w-15;dx+=17){box(x+dx,y+7,12,7,'#263b3d');box(x+dx+1,y+8,10,2,'#a7c9c481')}
 }
-function train(i,lane,x){
- const y=161+52*lane-17,paint=colors[i];box(x+3,y+25,314,5,'#121d1b91');
+function train(i,lane,x,direction=1,id=trainId(i)){
+ const y=161+52*lane-17,paint=colors[i];ctx.save();
+ if(direction<0){ctx.translate(2*x+318,0);ctx.scale(-1,1)}
+ box(x+3,y+25,314,5,'#121d1b91');
  for(let n=0;n<3;n++){const left=x+108*n;carriage(left,y,102,paint,n===2);if(n<2)box(left+102,y+19,6,4,'#192522')}
- label(trainId(i),x+230,y+15,'#182b2a',9)
+ ctx.restore();label(id,x+(direction>0?230:48),y+15,'#182b2a',9)
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const demoTrains=[
+ {id:'NDLS 01',color:0,lane:0,direction:1,start:.4,leave:8.2},
+ {id:'NDLS 02',color:1,lane:2,direction:-1,start:1.1,leave:10.8},
+ {id:'NDLS 03',color:2,lane:4,direction:-1,start:4.7,leave:13.9},
+ {id:'NDLS 04',color:3,lane:1,direction:1,start:7.1,leave:16.4},
+ {id:'NDLS 05',color:4,lane:5,direction:1,start:11.1,leave:19.2},
+ {id:'NDLS 06',color:5,lane:3,direction:-1,start:13,leave:20.3}
+];
+let demoStart=null,demoTick=-1;
+function demoFrame(now){
+ demoStart??=now;
+ const t=((now-demoStart)/1000)%24, minute=Math.floor(t);
+ const state=demoTrains.map(train=>{
+  const arrive=(t-train.start)/2.7, depart=(t-train.leave)/2.3;
+  const status=arrive<0?'Expected':arrive<1?'Approaching':depart<0?'At platform':depart<1?'Departing':'Departed';
+  const from=train.direction===1?-322:965,to=train.direction===1?965:-322;
+  const x=arrive<1?from+(321-from)*(1-(1-arrive)**3):depart<0?321:321+(to-321)*depart**2;
+  return {...train,status,x};
+ });
+ const stopped=state.filter(train=>train.status==='At platform');
+ const occupied=new Set(stopped.map(train=>train.lane));
+ for(let lane=0;lane<6;lane++){
+  const y=161+52*lane,color=occupied.has(lane)?'#f08058':'#60d8a0';
+  circle(34,y-9,3,color);circle(924,y-9,3,color);
+ }
+ for(const item of state){
+  if(!['Expected','Departed'].includes(item.status)&&(!reduced||item.status==='At platform'))train(item.color,item.lane,item.x,item.direction,item.id);
+ }
+ const tick=minute+state.map(item=>item.status).join('|');
+ if(tick===demoTick)return;
+ demoTick=tick;
+ get('simTime').textContent=hhmm(minute);
+ get('occupied').textContent=stopped.length;
+ get('demoBoard').innerHTML=state.map(({id,direction,lane,status})=>'<tr class="'+(status==='At platform'?'active':'')+'"><td>'+id+'</td><td>'+(direction===1?'Left':'Right')+'</td><td>P'+(lane+1)+'</td><td>'+status+'</td></tr>').join('');
+ const approaching=state.filter(item=>item.status==='Approaching');
+ get('demoEvent').textContent=approaching.length?approaching.map(item=>item.id+' approaching from the '+(item.direction===1?'left':'right')).join(' · '):stopped.length?(stopped.length+' '+(stopped.length===1?'train at a platform':'trains at platforms')):'Tracks clear';
+}
 function draw(now){
  ctx.drawImage(background,0,0);
+ if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
+ if(!get('welcome').hidden){requestAnimationFrame(draw);return}
  for(let lane=0;lane<6;lane++){
   const y=161+52*lane;const inUse=[...held.values()].includes(lane);
   circle(34,y-9,3,inUse?'#f08058':'#60d8a0');circle(924,y-9,3,inUse?'#f08058':'#60d8a0');
@@ -195,7 +280,7 @@ function draw(now){
  motions=motions.filter(m=>!reduced&&now-m.start<1050);
  requestAnimationFrame(draw);
 }
-gate();requestAnimationFrame(draw);
+showIntro();requestAnimationFrame(draw);
 </script><script>
 const fx=get('weatherCanvas'), f=fx.getContext('2d');
 const conditions={night:false,rain:false,clouds:false,lightning:false,thunder:false};
