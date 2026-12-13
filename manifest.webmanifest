@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Indian Railways | New Delhi Junction",
-  "short_name": "New Delhi Junction",
-  "description": "An offline railway dispatch game · Powered By Kapil",
+  "name": "Rail Command India",
+  "short_name": "Rail Command",
+  "description": "Five-junction railway dispatch and passenger journey · Powered By Kapil",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
