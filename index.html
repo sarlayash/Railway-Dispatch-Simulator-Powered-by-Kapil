@@ -33,7 +33,7 @@
 <p class="muted">Watch trains approach from both ends, stop at their platforms, and continue through the junction.</p>
 <table class="sheet demoSchedule"><thead><tr><th>Train</th><th>Approach</th><th>Platform</th><th>Status</th></tr></thead><tbody id="demoBoard"></tbody></table>
 <p class="mono demoNote" id="demoEvent">Waiting for the first arrivals.</p>
-<button class="primary" id="openGate">Play challenge</button>
+<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for platform announcements and train horns.</p>
 </section>
 <section class="panel pad" id="challenge" hidden aria-label="Level challenge">
 <p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
@@ -44,7 +44,7 @@
 </section>
 </div>
 </main>
-<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><button id="sound" aria-pressed="false">Sound off</button><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
+<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><div class="actions"><button id="enter" class="primary" hidden>Enter station</button><button id="backToIntro" type="button">Back to intro</button></div></dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
 <script>
@@ -85,6 +85,7 @@ function rewind(){
 }
 function showView(view){
  const intro=view==='intro', welcome=view==='welcome', challenge=view==='challenge';
+ get(intro?'introSoundSlot':'gameSoundSlot').append(get('sound'));
  get('stationLayout').hidden=welcome;
  get('welcome').hidden=!welcome;
  get('demoPanel').hidden=!intro;
@@ -145,7 +146,7 @@ function gate(){
 get('openGate').onclick=gate;
 get('backToIntro').onclick=()=>get('gate').close();
 function showIntro(){
- stop();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;
+ stop();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;lastDemoTime=null;
  get('learner').textContent='Level 0 · Station intro';showView('intro');
 }
 get('gateForm').onsubmit=e=>{
@@ -156,7 +157,7 @@ get('gateForm').onsubmit=e=>{
 };
 get('enter').onclick=()=>{
  const key='learner:'+name.toLocaleLowerCase();profile=profiles[key]||(profiles[key]={done:[]});
- get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
+ stopIntroAudio();get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
 };
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
 get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;save();load(0)};
@@ -227,17 +228,82 @@ function train(i,lane,x,direction=1,id=trainId(i)){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const demoTrains=[
- {id:'NDLS 01',color:0,lane:0,direction:1,start:.4,leave:8.2},
- {id:'NDLS 02',color:1,lane:2,direction:-1,start:1.1,leave:10.8},
- {id:'NDLS 03',color:2,lane:4,direction:-1,start:4.7,leave:13.9},
- {id:'NDLS 04',color:3,lane:1,direction:1,start:7.1,leave:16.4},
- {id:'NDLS 05',color:4,lane:5,direction:1,start:11.1,leave:19.2},
- {id:'NDLS 06',color:5,lane:3,direction:-1,start:13,leave:20.3}
+ {id:'NDLS 01',color:0,lane:0,direction:1,start:.4,leave:8.4},
+ {id:'NDLS 02',color:1,lane:2,direction:-1,start:1.5,leave:13.2},
+ {id:'NDLS 03',color:2,lane:4,direction:-1,start:5.5,leave:17.9},
+ {id:'NDLS 04',color:3,lane:1,direction:1,start:10.8,leave:23.1},
+ {id:'NDLS 05',color:4,lane:5,direction:1,start:15.6,leave:26.1},
+ {id:'NDLS 06',color:5,lane:3,direction:-1,start:20.6,leave:29.5}
 ];
-let demoStart=null,demoTick=-1;
+let demoStart=null,demoTick=-1,lastDemoTime=null,introAudioBus,speechTimer,ownsSpeech=false;
+function stopIntroAudio(){
+ clearTimeout(speechTimer);
+ if(ownsSpeech)window.speechSynthesis?.cancel();
+ ownsSpeech=false;
+ if(introAudioBus){introAudioBus.disconnect();introAudioBus=null}
+}
+function demoHorn(arrival){
+ const audio=lastAudio;
+ if(!sound||audio?.state!=='running')return;
+ if(!introAudioBus){
+  introAudioBus=audio.createGain();introAudioBus.gain.value=.48;introAudioBus.connect(audio.destination);
+ }
+ const now=audio.currentTime;
+ const pulses=arrival?[[0,.64]]:[[0,.28],[.39,.45]];
+ for(const [offset,length] of pulses){
+  const start=now+offset;
+  for(const [pitch,volume] of [[146.8,.075],[185,.048],[220,.037]]){
+   const oscillator=audio.createOscillator(),envelope=audio.createGain();
+   oscillator.type='sawtooth';oscillator.frequency.setValueAtTime(pitch*.94,start);
+   oscillator.frequency.exponentialRampToValueAtTime(pitch,start+.09);
+   envelope.gain.setValueAtTime(.001,start);
+   envelope.gain.exponentialRampToValueAtTime(volume,start+.12);
+   envelope.gain.exponentialRampToValueAtTime(.001,start+length);
+   oscillator.connect(envelope);envelope.connect(introAudioBus);
+   oscillator.start(start);oscillator.stop(start+length+.02);
+  }
+ }
+}
+function announceDemo(train,arrival){
+ demoHorn(arrival);
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ const number=train.color+1,platform=train.lane+1,hindi=number%2===0;
+ const numberHi=['','एक','दो','तीन','चार','पाँच','छह'];
+ const message=hindi
+  ? 'यात्रीगण कृपया ध्यान दें। गाड़ी नंबर '+numberHi[number]+', प्लेटफॉर्म नंबर '+numberHi[platform]+' '+(arrival?'पर आ रही है।':'से प्रस्थान कर रही है।')
+  : 'Attention please. Train number '+number+' is '+(arrival?'arriving at':'departing from')+' platform '+platform+'.';
+ clearTimeout(speechTimer);
+ speechTimer=setTimeout(()=>{
+  if(!sound||profile||document.hidden)return;
+  const synth=window.speechSynthesis;
+  // Do not stack announcements if a device takes longer to speak.
+  if(synth.pending)synth.cancel();
+  const cue=new SpeechSynthesisUtterance(message);
+  const language=hindi?'hi':'en';
+  const voices=synth.getVoices();
+  const localVoice=voices.find(v=>v.localService&&v.lang.toLowerCase()===language+'-in')
+   ||voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith(language));
+  if(localVoice)cue.voice=localVoice;
+  cue.lang=localVoice?.lang||(hindi?'hi-IN':'en-IN');
+  cue.rate=1.06;cue.pitch=.94;cue.volume=.84;
+  ownsSpeech=true;synth.speak(cue);
+ },arrival?670:870);
+}
+function playDemoEvents(now){
+ const previous=lastDemoTime;
+ lastDemoTime=now;
+ if(!sound||previous===null||document.hidden||now-previous>850)return;
+ const start=demoStart+Math.floor((now-demoStart)/36000)*36000;
+ for(const train of demoTrains){
+  const arrival=start+train.start*1000,departure=start+train.leave*1000;
+  if(previous<arrival&&arrival<=now)announceDemo(train,true);
+  if(previous<departure&&departure<=now)announceDemo(train,false);
+ }
+}
 function demoFrame(now){
  demoStart??=now;
- const t=((now-demoStart)/1000)%24, minute=Math.floor(t);
+ playDemoEvents(now);
+ const t=((now-demoStart)/1000)%36, minute=Math.floor(t);
  const state=demoTrains.map(train=>{
   const arrive=(t-train.start)/2.7, depart=(t-train.leave)/2.3;
   const status=arrive<0?'Expected':arrive<1?'Approaching':depart<0?'At platform':depart<1?'Departing':'Departed';
@@ -307,7 +373,7 @@ function rainAudio(){
  rainSource.buffer=b;rainSource.loop=true;rainSource.connect(rainGain);rainGain.connect(lastAudio.destination);rainSource.start();
 }
 const audioToggle=get('sound').onclick;
-get('sound').onclick=async()=>{await audioToggle();rainAudio()};
+get('sound').onclick=async()=>{await audioToggle();rainAudio();if(!sound)stopIntroAudio()};
 const signOut=get('logoff').onclick;
 get('logoff').onclick=()=>{if(sound)get('sound').onclick();signOut()};
 function setWeather(k){
