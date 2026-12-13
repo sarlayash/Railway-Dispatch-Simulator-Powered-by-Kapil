@@ -1,4 +1,4 @@
-const cacheName = 'ndls-dispatch-v2';
+const cacheName = 'ndls-dispatch-v3';
 const shell = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
