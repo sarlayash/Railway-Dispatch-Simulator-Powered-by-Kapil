@@ -33,7 +33,7 @@
 <p class="muted">Watch trains approach from both ends, stop at their platforms, and continue through the junction.</p>
 <table class="sheet demoSchedule"><thead><tr><th>Train</th><th>Approach</th><th>Platform</th><th>Status</th></tr></thead><tbody id="demoBoard"></tbody></table>
 <p class="mono demoNote" id="demoEvent">Waiting for the first arrivals.</p>
-<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for recorded Hindi and English announcements and train horns.</p>
+<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for train horns and announcements in Hindi, then English.</p>
 </section>
 <section class="panel pad" id="challenge" hidden aria-label="Level challenge">
 <p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
@@ -47,10 +47,12 @@
 <footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><div class="actions"><button id="enter" class="primary" hidden>Enter station</button><button id="backToIntro" type="button">Back to intro</button></div></dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
-<script src="./announcements/hi-arrival.js"></script>
-<script src="./announcements/hi-departure.js"></script>
-<script src="./announcements/en-arrival.js"></script>
-<script src="./announcements/en-departure.js"></script>
+<script src="./announcements/bilingual-hi-number.js"></script>
+<script src="./announcements/bilingual-hi-arrival.js"></script>
+<script src="./announcements/bilingual-hi-departure.js"></script>
+<script src="./announcements/bilingual-en-number.js"></script>
+<script src="./announcements/bilingual-en-arrival.js"></script>
+<script src="./announcements/bilingual-en-departure.js"></script>
 <script>
 'use strict';
 const get=id=>document.getElementById(id);
@@ -64,7 +66,7 @@ const scenarios=[
 const colors=['#c46750','#4cb4ae','#dfab4d','#7d9ccb','#bd83aa','#69ad75','#9b88c6','#c59562','#7baac1'];
 const KEY='kapil-platform-control-v1';
 let profiles={};try{profiles=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
-let name='',profile=null,level=0,events=[],cursor=0,peak=0,running=false,timer,held=new Map(),motions=[],lastAudio,sound=false,issuedAt=0;
+let name='',profile=null,level=0,events=[],cursor=0,peak=0,running=false,timer,runGeneration=0,held=new Map(),motions=[],lastAudio,sound=false,issuedAt=0;
 const hhmm=m=>String(Math.floor((540+m)/60)).padStart(2,'0')+':'+String((540+m)%60).padStart(2,'0');
 const trainId=i=>'KR-'+(101+level*10+i);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(profiles))}catch{}}
@@ -72,7 +74,7 @@ function clock(){const d=new Date();get('wall').textContent=d.toLocaleDateString
 clock();setInterval(clock,1000);
 function schedule(rows){return rows.flatMap(([a,d],i)=>[{m:a,i,delta:1},{m:d,i,delta:-1}]).sort((a,b)=>a.m-b.m||b.delta-a.delta||a.i-b.i)}
 function minimum(rows){let current=0,high=0;for(const e of schedule(rows)){current+=e.delta;high=Math.max(high,current)}return high}
-function stop(){running=false;clearTimeout(timer);get('play').textContent='Run timetable'}
+function stop(){running=false;runGeneration++;clearTimeout(timer);get('play').textContent='Run timetable'}
 function refresh(){
  get('xp').textContent=(profile?.done.length||0)*100+' XP';
  get('levels').replaceChildren(...scenarios.map((s,i)=>{const b=document.createElement('button');b.textContent='L'+(i+1)+(profile?.done.includes(i)?' ✓':'');b.title=s[0];b.disabled=!profile||(i>0&&!profile.done.includes(i-1));b.className=(i===level?'current ':'')+(profile?.done.includes(i)?'done':'');if(i===level)b.setAttribute('aria-current','step');b.onclick=()=>load(i);return b}));
@@ -125,15 +127,20 @@ function step(){
  if(e.delta>0){lane=0;while([...held.values()].includes(lane))lane++;held.set(e.i,lane)}else held.delete(e.i);
  motions=motions.filter(m=>m.i!==e.i);
  motions.push({i:e.i,lane,arrival:e.delta>0,start});
- peak=Math.max(peak,held.size);playStationAudio(e.i,lane,e.delta>0);
+ peak=Math.max(peak,held.size);const audio=playStationAudio(trainId(e.i),lane,e.delta>0);
  get('simTime').textContent=hhmm(e.m);get('occupied').textContent=held.size;
  get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('active',held.has(i)));
  get('event').textContent=trainId(e.i)+(e.delta>0?' arrived at':' departed from')+' platform '+(lane+1)+'.'+(cursor===events.length?' Timetable complete. Peak: '+peak+'.':'');
  if(cursor===events.length){stop();get('play').disabled=get('step').disabled=true}
+ return audio;
 }
-function runTimetable(){
- step();
- if(running)timer=setTimeout(runTimetable,sound?4300:1450);
+async function runTimetable(){
+ const run=runGeneration;
+ const doneAt=await step();
+ if(running&&run===runGeneration){
+  const pause=sound&&lastAudio&&doneAt?1000*(doneAt-lastAudio.currentTime)+180:1450;
+  timer=setTimeout(runTimetable,Math.max(1450,pause));
+ }
 }
 get('play').onclick=()=>{if(running){stop();return}running=true;get('play').textContent='Pause';runTimetable()};
 get('step').onclick=()=>{stop();step()};get('replay').onclick=rewind;
@@ -235,18 +242,19 @@ function train(i,lane,x,direction=1,id=trainId(i)){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const demoTrains=[
- {id:'NDLS 01',color:0,lane:0,direction:1,start:.4,leave:8.4},
- {id:'NDLS 02',color:1,lane:2,direction:-1,start:1.5,leave:13.2},
- {id:'NDLS 03',color:2,lane:4,direction:-1,start:5.5,leave:17.9},
- {id:'NDLS 04',color:3,lane:1,direction:1,start:10.8,leave:23.1},
- {id:'NDLS 05',color:4,lane:5,direction:1,start:15.6,leave:26.1},
- {id:'NDLS 06',color:5,lane:3,direction:-1,start:20.6,leave:29.5}
+ {id:'NDLS 01',color:0,lane:0,direction:1,start:.4,leave:25.5},
+ {id:'NDLS 02',color:1,lane:2,direction:-1,start:1.5,leave:42.5},
+ {id:'NDLS 03',color:2,lane:4,direction:-1,start:17,leave:59.5},
+ {id:'NDLS 04',color:3,lane:1,direction:1,start:34,leave:76.5},
+ {id:'NDLS 05',color:4,lane:5,direction:1,start:51,leave:85},
+ {id:'NDLS 06',color:5,lane:3,direction:-1,start:68,leave:93.5}
 ];
+const demoLength=104;
 let demoStart=null,demoTick=-1,lastDemoTime=null;
-let stationBus,announcementCursor=0,audioGeneration=0;
+let stationBus,announcementCursor=0,audioGeneration=0,announcementQueue=Promise.resolve();
 const recordingBuffers=new Map();
 function stopStationAudio(){
- audioGeneration++;announcementCursor=0;
+ audioGeneration++;announcementCursor=0;announcementQueue=Promise.resolve();
  if(stationBus){stationBus.disconnect();stationBus=null}
 }
 function horn(audio,bus,arrival){
@@ -266,51 +274,77 @@ function horn(audio,bus,arrival){
   }
  }
 }
-function recording(audio,key,lane){
- const uri=window.platformRecordings?.[key]?.[lane];
+function recording(audio,key,index){
+ const uri=window.platformRecordings?.[key]?.[index];
  if(!uri)return Promise.resolve(null);
  if(!recordingBuffers.has(uri)){
   const mp3=atob(uri.slice(uri.indexOf(',')+1));
   const bytes=Uint8Array.from(mp3,char=>char.charCodeAt(0));
-  recordingBuffers.set(uri,audio.decodeAudioData(bytes.buffer).catch(()=>null));
+  recordingBuffers.set(uri,audio.decodeAudioData(bytes.buffer).then(buffer=>{
+   const sample=buffer.getChannelData(0), threshold=.008, padding=Math.floor(buffer.sampleRate*.035);
+   let first=0,last=sample.length-1;
+   while(first<last&&Math.abs(sample[first])<threshold)first++;
+   while(last>first&&Math.abs(sample[last])<threshold)last--;
+   const offset=Math.max(0,first-padding)/buffer.sampleRate;
+   const end=Math.min(sample.length,last+padding+1)/buffer.sampleRate;
+   return {buffer,offset,duration:end-offset};
+  }).catch(()=>null));
  }
  return recordingBuffers.get(uri);
 }
-async function playStationAudio(trainIndex,lane,arrival){
+function announcementParts(audio,trainId,lane,arrival){
+ const digits=Array.from(trainId.match(/\d/g)||[],Number);
+ const prefix=trainId.startsWith('NDLS')?10:11;
+ const action=arrival?'arrival':'departure';
+ return ['hi','en'].map(language=>Promise.all([
+  ...[prefix,...digits].map(index=>recording(audio,language+'-number',index)),
+  recording(audio,language+'-'+action,lane)
+ ]));
+}
+function playStationAudio(trainId,lane,arrival){
  const audio=lastAudio;
  if(!sound||audio?.state!=='running'||document.hidden)return;
  if(!stationBus){
   stationBus=audio.createGain();stationBus.gain.value=.56;stationBus.connect(audio.destination);
  }
- const bus=stationBus,generation=audioGeneration;
- const when=audio.currentTime+(arrival?.67:.87);
+ const bus=stationBus,generation=audioGeneration,when=audio.currentTime+(arrival?.67:.87);
  horn(audio,bus,arrival);
- const language=trainIndex%2===0?'en':'hi';
- const key=language+'-'+(arrival?'arrival':'departure');
- const buffer=await recording(audio,key,lane);
- if(!buffer||generation!==audioGeneration||!sound||document.hidden)return;
- const start=Math.max(when,announcementCursor,audio.currentTime);
- // Rapid manual stepping should not leave old announcements playing minutes later.
- if(start-audio.currentTime>5)return;
- const speaker=audio.createBufferSource();speaker.buffer=buffer;
- speaker.connect(bus);speaker.start(start);
- announcementCursor=start+buffer.duration+.15;
+ const parts=Promise.all(announcementParts(audio,trainId,lane,arrival));
+ // Decode in parallel, then schedule each bilingual pair in event order.
+ announcementQueue=announcementQueue.then(async()=>{
+  const languages=await parts;
+  if(generation!==audioGeneration||!sound||document.hidden)return;
+  let start=Math.max(when,announcementCursor,audio.currentTime);
+  for(const language of languages){
+   if(language.some(clip=>!clip))continue;
+   for(const {buffer,offset,duration} of language){
+    const speaker=audio.createBufferSource();
+    speaker.buffer=buffer;speaker.playbackRate.value=1.08;
+    speaker.connect(bus);speaker.start(start,offset,duration);
+    start+=duration/1.08+.055;
+   }
+   start+=.22;
+  }
+  announcementCursor=start;
+  return start;
+ }).catch(()=>undefined);
+ return announcementQueue;
 }
 function playDemoEvents(now){
  const previous=lastDemoTime;
  lastDemoTime=now;
  if(!sound||previous===null||document.hidden||now-previous>850)return;
- const start=demoStart+Math.floor((now-demoStart)/36000)*36000;
+ const start=demoStart+Math.floor((now-demoStart)/(demoLength*1000))*demoLength*1000;
  for(const train of demoTrains){
   const arrival=start+train.start*1000,departure=start+train.leave*1000;
-  if(previous<arrival&&arrival<=now)playStationAudio(train.color,train.lane,true);
-  if(previous<departure&&departure<=now)playStationAudio(train.color,train.lane,false);
+  if(previous<arrival&&arrival<=now)playStationAudio(train.id,train.lane,true);
+  if(previous<departure&&departure<=now)playStationAudio(train.id,train.lane,false);
  }
 }
 function demoFrame(now){
  demoStart??=now;
  playDemoEvents(now);
- const t=((now-demoStart)/1000)%36, minute=Math.floor(t);
+ const t=((now-demoStart)/1000)%demoLength, minute=Math.floor(t/4);
  const state=demoTrains.map(train=>{
   const arrive=(t-train.start)/2.7, depart=(t-train.leave)/2.3;
   const status=arrive<0?'Expected':arrive<1?'Approaching':depart<0?'At platform':depart<1?'Departing':'Departed';
