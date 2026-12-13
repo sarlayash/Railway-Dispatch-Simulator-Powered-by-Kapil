@@ -35,6 +35,8 @@
 .advancedRoute [aria-current=step]{animation:advanced-stop .65s ease-out}@keyframes advanced-stop{from{opacity:.35;transform:translateX(-10px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.advancedRoute [aria-current=step]{animation:none}}
 .advancedHead h2{font-size:clamp(24px,4vw,38px);line-height:1.05}.advancedNav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.advancedNav [aria-current=step]{border-color:#efb65c;color:#ffd58d}.advancedGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:15px}.advancedYard{display:block;width:100%;height:auto;background:#243e40;border-radius:7px}.advancedTrace{margin:12px 0;padding:12px;background:#112321;border:1px solid #425853;border-radius:7px}.advancedStrip{display:flex;gap:6px;flex-wrap:wrap;padding:0;list-style:none}.advancedStrip li{padding:5px 6px;border:1px solid #586761;border-radius:4px;color:#b7c9bf;font:12px monospace}.advancedStrip li.active{background:#584326;color:#fff0bc;border-color:#e9b970}.advancedStrip li.peak{border-color:#91d7b4;color:#b4f0d3}.advancedActions{margin-top:10px}.advancedSummary{font-variant-numeric:tabular-nums}.advancedForm{display:grid;gap:8px}.advancedForm>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.advancedForm select{width:100%;display:block;background:#253230;color:#f6edda;border:1px solid #708078;border-radius:5px;padding:9px;font:inherit;margin-top:5px}.advancedTrackPicks{display:flex;flex-wrap:wrap;gap:7px}.advancedTrackPicks .occupied{border-color:#c88e74}.advancedIssue{color:#ffbca3}.advancedProjection{font-size:1.15rem}.advancedProjection button{font-size:1rem;padding:11px 13px}.advancedProjection .advancedGrid{grid-template-columns:minmax(0,1fr)}.advancedProjection .advancedStrip li{font-size:14px}.advancedProjection .advancedForm{max-width:720px}.advanced .announcementBoard{margin-top:6px;border-radius:6px}.advancedTable{overflow-x:auto}
 @media(max-width:870px){.advancedGrid{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){.advancedForm>div{grid-template-columns:minmax(0,1fr)}}
+.puneHint{margin:10px 0 14px;padding:9px 12px;border:1px solid #596c60;border-radius:6px;background:#142422}
+.puneHint summary{font-weight:700;color:#f5cf8b}.puneHint dl{display:grid;gap:7px;margin:10px 0}.puneHint dl>div{display:grid;grid-template-columns:3.5rem minmax(0,1fr);align-items:start;gap:8px}.puneHint dt{font-weight:800;color:#f5cf8b}.puneHint dd{margin:0}.puneHint p{margin:7px 0 2px}
 </style>
 <header><div><div class="brand"><span>◆</span> RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div><time class="clock" id="wall"></time></header>
 <main>
@@ -71,6 +73,14 @@
   <p id="advancedBrief" class="notice"></p>
   <div id="advancedDispatch" hidden>
    <p id="advancedDispatchAsk"></p>
+   <details class="puneHint">
+    <summary>Hint · Compare the two times</summary>
+    <dl>
+     <div><dt><time datetime="09:03">09:03</time></dt><dd>Both trains arrive. The earlier train still occupies Platform 2.</dd></div>
+     <div><dt><time datetime="09:04">09:04</time></dt><dd>The earlier train leaves. Platform 2 becomes free.</dd></div>
+    </dl>
+    <p>The trains need a platform at <strong>09:03</strong>, one minute before Platform 2 becomes free. Choose a platform that is free at the arrival time.</p>
+   </details>
    <div class="advancedTrackPicks" id="advancedPicks"></div>
   </div>
   <div id="advancedSweep" hidden>
