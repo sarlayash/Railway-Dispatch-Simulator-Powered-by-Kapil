@@ -33,7 +33,7 @@
 <p class="muted">Watch trains approach from both ends, stop at their platforms, and continue through the junction.</p>
 <table class="sheet demoSchedule"><thead><tr><th>Train</th><th>Approach</th><th>Platform</th><th>Status</th></tr></thead><tbody id="demoBoard"></tbody></table>
 <p class="mono demoNote" id="demoEvent">Waiting for the first arrivals.</p>
-<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for platform announcements and train horns.</p>
+<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for recorded Hindi and English announcements and train horns.</p>
 </section>
 <section class="panel pad" id="challenge" hidden aria-label="Level challenge">
 <p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
@@ -47,6 +47,10 @@
 <footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><div class="actions"><button id="enter" class="primary" hidden>Enter station</button><button id="backToIntro" type="button">Back to intro</button></div></dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
+<script src="./announcements/hi-arrival.js"></script>
+<script src="./announcements/hi-departure.js"></script>
+<script src="./announcements/en-arrival.js"></script>
+<script src="./announcements/en-departure.js"></script>
 <script>
 'use strict';
 const get=id=>document.getElementById(id);
@@ -68,7 +72,7 @@ function clock(){const d=new Date();get('wall').textContent=d.toLocaleDateString
 clock();setInterval(clock,1000);
 function schedule(rows){return rows.flatMap(([a,d],i)=>[{m:a,i,delta:1},{m:d,i,delta:-1}]).sort((a,b)=>a.m-b.m||b.delta-a.delta||a.i-b.i)}
 function minimum(rows){let current=0,high=0;for(const e of schedule(rows)){current+=e.delta;high=Math.max(high,current)}return high}
-function stop(){running=false;clearInterval(timer);get('play').textContent='Run timetable'}
+function stop(){running=false;clearTimeout(timer);get('play').textContent='Run timetable'}
 function refresh(){
  get('xp').textContent=(profile?.done.length||0)*100+' XP';
  get('levels').replaceChildren(...scenarios.map((s,i)=>{const b=document.createElement('button');b.textContent='L'+(i+1)+(profile?.done.includes(i)?' ✓':'');b.title=s[0];b.disabled=!profile||(i>0&&!profile.done.includes(i-1));b.className=(i===level?'current ':'')+(profile?.done.includes(i)?'done':'');if(i===level)b.setAttribute('aria-current','step');b.onclick=()=>load(i);return b}));
@@ -78,7 +82,7 @@ function refresh(){
  get('submit').disabled=!profile||!!passed;get('answer').disabled=!profile||!!passed;
 }
 function rewind(){
- stop();cursor=0;peak=0;held.clear();motions=[];get('simTime').textContent='08:54';get('occupied').textContent='0';
+ stop();stopStationAudio();cursor=0;peak=0;held.clear();motions=[];get('simTime').textContent='08:54';get('occupied').textContent='0';
  get('event').textContent='Station ready. First arrival at 09:00.';
  get('board').querySelectorAll('tr').forEach(row=>row.classList.remove('active'));
  get('play').disabled=get('step').disabled=!profile;
@@ -93,7 +97,7 @@ function showView(view){
  get('xp').hidden=get('showWelcome').hidden=get('reset').hidden=get('logoff').hidden=intro;
 }
 function showWelcome(){
- stop();showView('welcome');refresh();
+ stop();stopStationAudio();showView('welcome');refresh();
  get('welcomeName').textContent='Platform ticket issued to '+name+'.';
  get('welcomeLevels').replaceChildren(...scenarios.map(([title],i)=>{
   const b=document.createElement('button'),number=document.createElement('span'),label=document.createElement('b'),status=document.createElement('span');
@@ -115,20 +119,23 @@ function load(i){
  get('feedback').textContent=profile?.done.includes(i)?'Cleared · '+minimum(rows)+' platforms · 100 XP':'Count the maximum number of trains at the station together.';
  rewind();refresh();
 }
-function tone(arrival){if(!sound||!lastAudio)return;const t=lastAudio.currentTime;for(const f of (arrival?[164,219]:[196,261])){const o=lastAudio.createOscillator(),g=lastAudio.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(lastAudio.destination);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.055,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.start(t);o.stop(t+.57)}}
 function step(){
  if(!profile||cursor>=events.length)return;
  const e=events[cursor++];let lane=held.get(e.i);const start=performance.now();
  if(e.delta>0){lane=0;while([...held.values()].includes(lane))lane++;held.set(e.i,lane)}else held.delete(e.i);
  motions=motions.filter(m=>m.i!==e.i);
  motions.push({i:e.i,lane,arrival:e.delta>0,start});
- peak=Math.max(peak,held.size);tone(e.delta>0);
+ peak=Math.max(peak,held.size);playStationAudio(e.i,lane,e.delta>0);
  get('simTime').textContent=hhmm(e.m);get('occupied').textContent=held.size;
  get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('active',held.has(i)));
  get('event').textContent=trainId(e.i)+(e.delta>0?' arrived at':' departed from')+' platform '+(lane+1)+'.'+(cursor===events.length?' Timetable complete. Peak: '+peak+'.':'');
  if(cursor===events.length){stop();get('play').disabled=get('step').disabled=true}
 }
-get('play').onclick=()=>{if(running){stop();return}running=true;get('play').textContent='Pause';step();if(running)timer=setInterval(step,1450)};
+function runTimetable(){
+ step();
+ if(running)timer=setTimeout(runTimetable,sound?4300:1450);
+}
+get('play').onclick=()=>{if(running){stop();return}running=true;get('play').textContent='Pause';runTimetable()};
 get('step').onclick=()=>{stop();step()};get('replay').onclick=rewind;
 get('answerForm').onsubmit=e=>{
  e.preventDefault();if(!profile||profile.done.includes(level))return;
@@ -146,7 +153,7 @@ function gate(){
 get('openGate').onclick=gate;
 get('backToIntro').onclick=()=>get('gate').close();
 function showIntro(){
- stop();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;lastDemoTime=null;
+ stop();stopStationAudio();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;lastDemoTime=null;
  get('learner').textContent='Level 0 · Station intro';showView('intro');
 }
 get('gateForm').onsubmit=e=>{
@@ -157,7 +164,7 @@ get('gateForm').onsubmit=e=>{
 };
 get('enter').onclick=()=>{
  const key='learner:'+name.toLocaleLowerCase();profile=profiles[key]||(profiles[key]={done:[]});
- stopIntroAudio();get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
+ stopStationAudio();get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
 };
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
 get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;save();load(0)};
@@ -235,19 +242,14 @@ const demoTrains=[
  {id:'NDLS 05',color:4,lane:5,direction:1,start:15.6,leave:26.1},
  {id:'NDLS 06',color:5,lane:3,direction:-1,start:20.6,leave:29.5}
 ];
-let demoStart=null,demoTick=-1,lastDemoTime=null,introAudioBus,speechTimer,ownsSpeech=false;
-function stopIntroAudio(){
- clearTimeout(speechTimer);
- if(ownsSpeech)window.speechSynthesis?.cancel();
- ownsSpeech=false;
- if(introAudioBus){introAudioBus.disconnect();introAudioBus=null}
+let demoStart=null,demoTick=-1,lastDemoTime=null;
+let stationBus,announcementCursor=0,audioGeneration=0;
+const recordingBuffers=new Map();
+function stopStationAudio(){
+ audioGeneration++;announcementCursor=0;
+ if(stationBus){stationBus.disconnect();stationBus=null}
 }
-function demoHorn(arrival){
- const audio=lastAudio;
- if(!sound||audio?.state!=='running')return;
- if(!introAudioBus){
-  introAudioBus=audio.createGain();introAudioBus.gain.value=.48;introAudioBus.connect(audio.destination);
- }
+function horn(audio,bus,arrival){
  const now=audio.currentTime;
  const pulses=arrival?[[0,.64]]:[[0,.28],[.39,.45]];
  for(const [offset,length] of pulses){
@@ -259,35 +261,40 @@ function demoHorn(arrival){
    envelope.gain.setValueAtTime(.001,start);
    envelope.gain.exponentialRampToValueAtTime(volume,start+.12);
    envelope.gain.exponentialRampToValueAtTime(.001,start+length);
-   oscillator.connect(envelope);envelope.connect(introAudioBus);
+   oscillator.connect(envelope);envelope.connect(bus);
    oscillator.start(start);oscillator.stop(start+length+.02);
   }
  }
 }
-function announceDemo(train,arrival){
- demoHorn(arrival);
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
- const number=train.color+1,platform=train.lane+1,hindi=number%2===0;
- const numberHi=['','एक','दो','तीन','चार','पाँच','छह'];
- const message=hindi
-  ? 'यात्रीगण कृपया ध्यान दें। गाड़ी नंबर '+numberHi[number]+', प्लेटफॉर्म नंबर '+numberHi[platform]+' '+(arrival?'पर आ रही है।':'से प्रस्थान कर रही है।')
-  : 'Attention please. Train number '+number+' is '+(arrival?'arriving at':'departing from')+' platform '+platform+'.';
- clearTimeout(speechTimer);
- speechTimer=setTimeout(()=>{
-  if(!sound||profile||document.hidden)return;
-  const synth=window.speechSynthesis;
-  // Do not stack announcements if a device takes longer to speak.
-  if(synth.pending)synth.cancel();
-  const cue=new SpeechSynthesisUtterance(message);
-  const language=hindi?'hi':'en';
-  const voices=synth.getVoices();
-  const localVoice=voices.find(v=>v.localService&&v.lang.toLowerCase()===language+'-in')
-   ||voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith(language));
-  if(localVoice)cue.voice=localVoice;
-  cue.lang=localVoice?.lang||(hindi?'hi-IN':'en-IN');
-  cue.rate=1.06;cue.pitch=.94;cue.volume=.84;
-  ownsSpeech=true;synth.speak(cue);
- },arrival?670:870);
+function recording(audio,key,lane){
+ const uri=window.platformRecordings?.[key]?.[lane];
+ if(!uri)return Promise.resolve(null);
+ if(!recordingBuffers.has(uri)){
+  const mp3=atob(uri.slice(uri.indexOf(',')+1));
+  const bytes=Uint8Array.from(mp3,char=>char.charCodeAt(0));
+  recordingBuffers.set(uri,audio.decodeAudioData(bytes.buffer).catch(()=>null));
+ }
+ return recordingBuffers.get(uri);
+}
+async function playStationAudio(trainIndex,lane,arrival){
+ const audio=lastAudio;
+ if(!sound||audio?.state!=='running'||document.hidden)return;
+ if(!stationBus){
+  stationBus=audio.createGain();stationBus.gain.value=.56;stationBus.connect(audio.destination);
+ }
+ const bus=stationBus,generation=audioGeneration;
+ const when=audio.currentTime+(arrival?.67:.87);
+ horn(audio,bus,arrival);
+ const language=trainIndex%2===0?'en':'hi';
+ const key=language+'-'+(arrival?'arrival':'departure');
+ const buffer=await recording(audio,key,lane);
+ if(!buffer||generation!==audioGeneration||!sound||document.hidden)return;
+ const start=Math.max(when,announcementCursor,audio.currentTime);
+ // Rapid manual stepping should not leave old announcements playing minutes later.
+ if(start-audio.currentTime>5)return;
+ const speaker=audio.createBufferSource();speaker.buffer=buffer;
+ speaker.connect(bus);speaker.start(start);
+ announcementCursor=start+buffer.duration+.15;
 }
 function playDemoEvents(now){
  const previous=lastDemoTime;
@@ -296,8 +303,8 @@ function playDemoEvents(now){
  const start=demoStart+Math.floor((now-demoStart)/36000)*36000;
  for(const train of demoTrains){
   const arrival=start+train.start*1000,departure=start+train.leave*1000;
-  if(previous<arrival&&arrival<=now)announceDemo(train,true);
-  if(previous<departure&&departure<=now)announceDemo(train,false);
+  if(previous<arrival&&arrival<=now)playStationAudio(train.color,train.lane,true);
+  if(previous<departure&&departure<=now)playStationAudio(train.color,train.lane,false);
  }
 }
 function demoFrame(now){
@@ -373,7 +380,7 @@ function rainAudio(){
  rainSource.buffer=b;rainSource.loop=true;rainSource.connect(rainGain);rainGain.connect(lastAudio.destination);rainSource.start();
 }
 const audioToggle=get('sound').onclick;
-get('sound').onclick=async()=>{await audioToggle();rainAudio();if(!sound)stopIntroAudio()};
+get('sound').onclick=async()=>{await audioToggle();rainAudio();if(!sound)stopStationAudio()};
 const signOut=get('logoff').onclick;
 get('logoff').onclick=()=>{if(sound)get('sound').onclick();signOut()};
 function setWeather(k){
