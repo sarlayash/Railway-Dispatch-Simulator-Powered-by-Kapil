@@ -28,6 +28,9 @@
 .announcementBoard .tag{display:block;margin:0 0 7px}
 .journey{margin-top:18px}.journey h2{font-size:clamp(23px,4vw,38px)}.journeyScene{width:100%;display:block;background:#223130;border-radius:8px;aspect-ratio:900/320}.journeyCaption{margin:12px 0;font-size:16px}.journeyCaption [lang=hi]{display:block;color:#ffd083;margin-bottom:5px}.stationRoute{display:flex;gap:8px;flex-wrap:wrap;padding:0;list-style:none;margin:14px 0}.stationRoute li{padding:6px 9px;border:1px solid #50605e;border-radius:5px;color:#dae3d9}.stationRoute [aria-current=step]{border-color:#efb65c;color:#ffdb9e;background:#584326}
 .testDialog{width:min(580px,calc(100% - 32px))}.testDialog select{display:block;width:100%;margin-top:5px;background:#132020;color:#eee9d9;border:1px solid #64786d;padding:8px;font:inherit;border-radius:5px}.testPicks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.testTracks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:13px 0}.testTracks div{display:grid;place-items:center;min-height:56px;text-align:center;background:#122525;border:1px solid #50605e;border-radius:5px;font-size:13px;padding:5px}.testTracks .occupied{border-color:#e6b96e;color:#ffe0a8}.testTracks .conflict{background:#5e302b;border-color:#ff9b8e;color:#ffe2da}.testResult{min-height:66px}
+.layout>section{min-width:0}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.demoSchedule td,.demoSchedule th{padding-inline:2px}.demoSchedule td{font-size:14px}}
 </style>
 <header><div><div class="brand"><span>◆</span> RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div><time class="clock" id="wall"></time></header>
 <main>
