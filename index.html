@@ -37,10 +37,13 @@
 @media(max-width:870px){.advancedGrid{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){.advancedForm>div{grid-template-columns:minmax(0,1fr)}}
 .timingHint{margin:10px 0 14px;padding:9px 12px;border:1px solid #596c60;border-radius:6px;background:#142422}
 .timingHint summary{font-weight:700;color:#f5cf8b}.timingHint dl{display:grid;gap:7px;margin:10px 0}.timingHint dl>div{display:grid;grid-template-columns:3.5rem minmax(0,1fr);align-items:start;gap:8px}.timingHint dt{font-weight:800;color:#f5cf8b}.timingHint dd{margin:0}.timingHint p{margin:7px 0 2px}
+.rcHeader{background:#0c1723;border-bottom:1px solid #314354}.rcBrand{display:flex;align-items:center;gap:11px}.rcMark{width:35px;height:35px;border:1px solid #ffc279;border-radius:9px;background:linear-gradient(145deg,#ffbb68,#c97736);color:#161e26;display:grid;place-items:center;font:bold 21px ui-monospace,monospace}.rcHeader .brand{font-size:14px;letter-spacing:.115em}.rcHeader small{display:block;margin-top:2px;font-size:12px}
+body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 73%);color:#f6ecda}.titleRow{position:relative;align-items:center;padding:28px 26px;border:1px solid #415263;border-radius:13px;background:linear-gradient(108deg,#152635 4%,#213a46 76%,#1d3440);overflow:hidden;isolation:isolate}.titleRow:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.27;background:repeating-linear-gradient(117deg,transparent 0 45px,#a0c2c319 46px 47px,transparent 48px 90px);mask-image:linear-gradient(to right,transparent 30%,#000 90%)}.titleRow h1{font-size:clamp(42px,6.7vw,98px);line-height:.92;max-width:11ch;letter-spacing:-.067em;margin:8px 0 15px;color:#ffefd4}.titleRow .caption{color:#d1dfe1}.heroAction{display:grid;justify-items:start;gap:8px;align-self:end;flex:0 1 auto;min-width:0}.heroRoute{overflow-wrap:anywhere}.heroAction .primary{padding:14px 20px}.heroRoute{margin:0;color:#e7c993;font:12px ui-monospace,monospace;letter-spacing:.055em}.layout{gap:18px;align-items:start}.panel{background:#152535;border-color:#3b5060;border-radius:13px;box-shadow:0 12px 28px #0003}.pad{padding:20px}.stationMast{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#101b25;border-bottom:1px solid #455968;padding:10px 14px;font:700 12px ui-monospace,monospace;color:#e9ba7a;letter-spacing:.08em}.stationMast span:last-child{font-weight:500;color:#a7c5c6}.sceneLabel{background:#10222aec;border-color:#67847e}.sceneLabel b{font-size:21px}.stationBadge{background:#10212be9}.weather{border-color:#3b5060;background:#132330}.weather .tag{color:#d6b37c}.weather button[aria-pressed=true]{background:#304956;border-color:#e9b675}.sim{background:#162735}.announcementBoard{background:#171b1e;border-color:#3d535a}.ledDisplay{background:radial-gradient(circle,#614529 .7px,transparent 1px) 0 0/4px 4px,#1d160f}.ledMessage,.ledTrack{color:#ffd080}.primary{background:linear-gradient(125deg,#ffd293,#efaa54);border-color:#ffc778;color:#151e26;box-shadow:0 3px 12px #e8a55325}.primary:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ffc57b;outline-offset:3px}.sheet th{color:#c2d0d4}.sheet td,.sheet th{border-color:#354958}.sheet tr.active td{color:#a7f0cc;background:#26494155}.welcome,.journey,.advanced{background:linear-gradient(155deg,#1c3442,#132332 72%)}dialog{background:#192c3a;border-color:#778c87}.ticketMark{display:block;border-bottom:1px dashed #936c3a;padding-bottom:7px;margin-bottom:8px;font:700 12px monospace;letter-spacing:.085em}.rcHeader .clock{font-size:13px}footer{border-color:#394a59}
+@media(max-width:650px){.titleRow{padding:22px 17px;align-items:start;flex-wrap:wrap}.titleRow h1{font-size:clamp(39px,10vw,65px)}.heroAction{width:100%}.heroAction .primary{width:100%}.heroRoute{font-size:11px}.stationMast{padding:8px 11px}.pad{padding:15px}}@media(max-width:400px){.rcHeader .brand{font-size:12px}.rcHeader .clock{font-size:11px}.rcMark{width:28px;height:28px}.sceneLabel{top:7px;left:7px;padding:4px 6px}.sceneLabel b{font-size:16px}}
 </style>
-<header><div><div class="brand"><span>◆</span> RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div><time class="clock" id="wall"></time></header>
+<header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
 <main>
-<div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
+<div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><div class="heroAction" id="heroAction"><p class="heroRoute">NEW DELHI · BENGALURU · CHENNAI · KOLKATA · MUMBAI</p><button class="primary" id="openGate">Play challenge</button></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
 <section class="panel pad welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
 <p class="tag">Dispatcher briefing</p><h2 id="welcomeTitle" tabindex="-1">Welcome to New Delhi Junction</h2>
 <p id="welcomeName"></p><p class="muted">Find the minimum number of platforms in each timetable. Clear a level to unlock the next one.</p>
@@ -111,7 +114,7 @@
 <div class="layout" id="stationLayout">
 <section aria-label="Station simulator">
 <div class="panel">
-<div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
+<div class="stationMast"><span>STATION VIEW</span><span>TRACKS 01–06</span></div><div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
 <span id="beginnerBoardAnchor" hidden></span><section class="announcementBoard" id="announcementBoard" aria-labelledby="announcementTitle">
 <span class="tag" id="announcementTitle">Platform announcements</span>
 <div class="ledDisplay" aria-hidden="true">
@@ -131,7 +134,7 @@
 <p class="muted">Watch trains approach from both ends, stop at their platforms, and continue through the junction.</p>
 <table class="sheet demoSchedule"><thead><tr><th>Train</th><th>Approach</th><th>Platform</th><th>Status</th></tr></thead><tbody id="demoBoard"></tbody></table>
 <p class="mono demoNote" id="demoEvent">Waiting for the first arrivals.</p>
-<div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for train horns and announcements in Hindi, then English.</p>
+<div class="actions"><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for train horns and announcements in Hindi, then English.</p>
 </section>
 <section class="panel pad" id="challenge" hidden aria-label="Level challenge">
 <p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="mono muted" id="junction"></p><p class="muted" id="brief"></p>
@@ -236,7 +239,7 @@ function showView(view){
  get('stationLayout').hidden=!(intro||challenge);
  get('journey').hidden=view!=='journey';
  get('welcome').hidden=!welcome;
- get('demoPanel').hidden=!intro;
+ get('demoPanel').hidden=!intro;get('heroAction').hidden=!intro;
  get('challenge').hidden=get('dispatchControls').hidden=get('levels').hidden=!challenge;
  get('xp').hidden=intro||view==='advanced';
  get('showWelcome').hidden=get('reset').hidden=get('logoff').hidden=intro;
@@ -407,7 +410,8 @@ function showIntro(){
 get('gateForm').onsubmit=e=>{
  e.preventDefault();name=get('name').value.trim();if(!name){get('name').focus();return}
  issuedAt=Date.now();const box=get('ticket'),who=document.createElement('b');who.textContent=name;
- box.replaceChildren('RAIL COMMAND INDIA · ADMIT ONE',document.createElement('br'),who,document.createElement('br'),new Date(issuedAt).toLocaleString());
+ const mark=document.createElement('span');mark.className='ticketMark';mark.textContent='RAIL COMMAND INDIA · PLATFORM PASS';
+ box.replaceChildren(mark,who,document.createElement('br'),new Date(issuedAt).toLocaleString());
  box.hidden=get('enter').hidden=false;get('gateForm').hidden=true;get('enter').focus();
 };
 get('enter').onclick=()=>{
@@ -417,33 +421,52 @@ get('enter').onclick=()=>{
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
 get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;delete profile.advanced;save();showWelcome()};
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
+function downloadDispatchCertificate({learner,advanced=false,completedAt,onDownload}){
+ const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1100;
+ const p=canvas.getContext('2d'),gold='#e2ad65',navy='#132638';
+ const fill=(x,y,w,h,color)=>{p.fillStyle=color;p.fillRect(x,y,w,h)};
+ const type=(value,x,y,font,color,max=1420)=>{p.font=font;p.fillStyle=color;p.fillText(value,x,y,max)};
+ fill(0,0,1600,1100,'#122638');fill(36,35,1528,1030,'#f7ecd4');
+ const wash=p.createLinearGradient(0,0,1600,1100);wash.addColorStop(0,'#fff4df');wash.addColorStop(1,'#e9d5ad');
+ fill(46,45,1508,1010,wash);
+ p.strokeStyle='#9a6c3d';p.lineWidth=2;p.strokeRect(61,60,1478,980);
+ fill(62,61,1476,200,navy);
+ for(let x=85;x<1520;x+=22)fill(x,232,12,2,'#e2ad6560');
+ p.textAlign='center';
+ type('RAIL COMMAND INDIA',800,139,'bold 39px monospace','#ffe0a5');
+ type(advanced?'ADVANCED TRACK   /   DISPATCH TRAINING':'FIVE-JUNCTION DISPATCH   /   TRAINING CERTIFICATE',800,183,'bold 21px monospace','#e9c78f');
+ for(const x of [204,1396])for(let i=0;i<3;i++)fill(x-40+i*11,145+i*10,58,3,'#e2ad6588');
+ type(advanced?'Advanced Dispatch Certificate':'Certificate of Completion',800,355,'bold 78px Georgia',navy);
+ type('AWARDED TO',800,419,'bold 22px monospace','#795338');
+ type(learner,800,513,'bold 83px Georgia',navy,1280);
+ type(advanced?'Signal Control · Timetable Sweep · Capacity Proof':'Minimum Number of Railway Platforms · Greedy Approach',800,589,'27px system-ui',navy);
+ const route=advanced?['Mumbai','Pune','Nagpur','Hyderabad']:stops.map(({city})=>city);
+ p.strokeStyle='#967047';p.lineWidth=2;p.beginPath();p.moveTo(256,682);p.lineTo(1344,682);p.stroke();
+ route.forEach((city,i)=>{
+  const x=256+i*1088/(route.length-1);
+  p.beginPath();p.arc(x,682,8,0,Math.PI*2);p.fillStyle=navy;p.fill();
+  type(city,x,723,'bold 22px system-ui',navy,220);
+ });
+ fill(466,780,668,77,navy);
+ type(advanced?'600 ADVANCED XP EARNED':'500 XP EARNED',800,829,'bold 40px monospace','#ffd18a');
+ type(new Date(completedAt).toLocaleString(),800,913,'23px system-ui','#604534');
+ type('Powered By Kapil',800,992,'bold 24px system-ui',navy);
+ fill(255,979,360,1,'#9c773d');fill(985,979,360,1,'#9c773d');
+ for(const x of [123,1477]){
+  p.strokeStyle=gold;p.lineWidth=3;p.beginPath();p.arc(x,966,29,0,Math.PI*2);p.stroke();
+  type('RCI',x,972,'bold 14px monospace',navy,42);
+ }
+ canvas.toBlob(blob=>{
+  if(!blob)return;const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+  link.download=advanced?'Rail-Command-India-Advanced-Certificate.png':'Rail-Command-India-Certificate.png';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);onDownload?.();
+ },'image/png');
+}
 get('certificate').onclick=()=>{
  if(profile?.done.length!==5||!profile.alighted)return;
- const learnerProfile=profile;
- const c=document.createElement('canvas');c.width=1600;c.height=1100;const p=c.getContext('2d');
- p.fillStyle='#111d24';p.fillRect(0,0,1600,1100);
- const wash=p.createLinearGradient(0,0,1600,1100);wash.addColorStop(0,'#19343a');wash.addColorStop(1,'#101920');p.fillStyle=wash;p.fillRect(46,46,1508,1008);
- p.strokeStyle='#e5b468';p.lineWidth=4;p.strokeRect(45,45,1510,1010);p.lineWidth=1;p.strokeRect(62,62,1476,976);
- p.fillStyle='#224045';p.fillRect(63,64,1474,170);
- p.textAlign='center';p.fillStyle='#f2bd71';p.font='bold 34px monospace';p.fillText('RAIL COMMAND INDIA',800,142);
- p.font='22px monospace';p.fillText('FIVE-JUNCTION DISPATCH  /  TRAINING CERTIFICATE',800,185);
- p.fillStyle='#f5edda';p.font='bold 83px Georgia';p.fillText('Certificate of Completion',800,344,1400);
- p.font='28px sans-serif';p.fillText('Awarded to',800,419);
- p.font='bold 83px Georgia';p.fillText(name,800,523,1320);
- p.font='32px sans-serif';p.fillText('Minimum Number of Railway Platforms · Greedy Approach',800,616,1360);
- p.strokeStyle='#b38e55';p.lineWidth=3;p.beginPath();p.moveTo(245,722);p.lineTo(1355,722);p.stroke();
- p.font='24px sans-serif';
- for(const [i,{city}] of stops.entries()){
-  const x=245+i*277.5;p.fillStyle='#e5b468';p.beginPath();p.arc(x,722,9,0,Math.PI*2);p.fill();
-  p.fillStyle='#f5edda';p.fillText(city,x,769);
- }
- p.fillStyle='#e5b468';p.font='bold 53px monospace';p.fillText('500 XP EARNED',800,877);
- p.fillStyle='#f5edda';p.font='25px sans-serif';p.fillText(new Date(profile.completedAt).toLocaleString(),800,930);
- p.font='bold 25px sans-serif';p.fillText('Powered By Kapil',800,995);
- c.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Rail-Command-India-Certificate.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(profile===learnerProfile)window.advancedTrack?.offer()},'image/png');
+ const owner=profile;
+ downloadDispatchCertificate({learner:name,completedAt:owner.completedAt,onDownload:()=>{if(profile===owner)window.advancedTrack?.offer()}});
 };
-</script>
-<script>
 const c=get('yard'),ctx=c.getContext('2d');
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function line(x,y,a,b,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
@@ -453,11 +476,11 @@ function label(s,x,y,color,size=13){ctx.fillStyle=color;ctx.font='bold '+size+'p
 const background=document.createElement('canvas');background.width=960;background.height=480;
 function station(stop){
  const {cladding,sign,lights,terrace}=stationArchitecture[stop.code];
- const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#8f9b7c');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
+ const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#d1a670');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
  circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#526b66');
  poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#3e5750');
  for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],i%2?'#324e43':'#3a584b')}
- box(0,133,960,347,'#4a4b42');box(0,127,960,8,'#333e36');
+ box(0,133,960,347,'#394745');box(0,127,960,8,'#333e36');
  box(305,81,350,50,cladding);poly([[282,83],[316,57],[644,57],[678,83]],stop.roof);line(282,83,678,83,'#e6b16b',3);
  box(348,88,263,29,sign);ctx.save();ctx.textAlign='center';label(stop.name.toUpperCase(),480,108,'#f0d8a6',17);ctx.restore();
  if(terrace===1){box(355,59,250,6,'#d6d1ac');for(let x=370;x<604;x+=23)line(x,63,x+17,77,'#969477',1)}
@@ -471,7 +494,9 @@ function station(stop){
   box(0,y-12,960,30,'#333733');
   for(let x=0;x<960;x+=17){box(x,y-8,5,23,'#685e4a');box(x+1,y-7,2,19,'#81735a')}
   for(const dy of [-4,9]){line(0,y+dy,960,y+dy,'#161e1e',4);line(0,y+dy-1,960,y+dy-1,'#81918a',1)}
-  box(82,y+18,793,23,'#777b6b');box(82,y+18,793,3,'#c8b27b');box(82,y+39,793,3,'#323e37');
+  box(82,y+18,793,23,'#687675');box(82,y+18,793,3,'#e6bd74');
+  for(let x=88;x<875;x+=32)line(x,y+24,x,y+36,'#a4ad9c34');
+  for(const x of [266,635]){box(x,y+22,58,13,'#30494a');box(x+3,y+23,52,2,'#90aca3');line(x+2,y+35,x+2,y+40,'#283a39',2);line(x+55,y+35,x+55,y+40,'#283a39',2)};box(82,y+39,793,3,'#323e37');
   for(let x=86;x<868;x+=24)box(x,y+22,12,1,'#e2bc59');
   for(const x of [107,300,662,852]){
    line(x,y+37,x,y+19,'#3b4844',2);line(x-8,y+20,x+7,y+20,'#3b4844',2);
@@ -495,21 +520,47 @@ function movementX(m,now){
  const edge=m.arrival?(m.direction>0?-333:965):(m.direction>0?965:-333);
  return m.arrival?edge+(341-edge)*(1-(1-t)**3):341+(edge-341)*t*t;
 }
-function carriage(x,y,w,paint,cab){
- box(x+9,y+19,w-15,7,'#111b1b');
- for(const wheel of [x+18,x+w-20]){circle(wheel,y+26,5,'#142121');circle(wheel,y+26,2,'#83938c')}
- const nose=cab?10:3;
- poly([[x,y+4],[x+5,y],[x+w-nose,y],[x+w,y+9],[x+w,y+23],[x,y+23]],paint);
- box(x+2,y+17,w-4,3,'#e9d5a0');box(x+6,y+4,w-nose-7,2,'#ffeed045');
- if(cab){box(x+w-34,y+7,19,7,'#253c40');box(x+w-11,y+11,7,4,'#c8e0ce');circle(x+w-3,y+20,2,'#fff4b4')}
- else for(let dx=10;dx<w-15;dx+=17){box(x+dx,y+7,12,7,'#263b3d');box(x+dx+1,y+8,10,2,'#a7c9c481')}
+const rollingStock=['#a93235','#246581','#c17937','#514889','#97385e','#327a65','#414c8b','#9d6138','#3c7284'];
+function rollingCar(p,x,y,w,paint,engine){
+ const fill=(a,b,c,d,color)=>{p.fillStyle=color;p.fillRect(a,b,c,d)};
+ const path=(points,color)=>{
+  p.fillStyle=color;p.beginPath();for(const [i,[a,b]] of points.entries())i?p.lineTo(a,b):p.moveTo(a,b);p.closePath();p.fill();
+ };
+ for(const wheel of [x+17,x+w-19]){
+  p.fillStyle='#121b21';p.beginPath();p.arc(wheel,y+26,5,0,Math.PI*2);p.fill();
+  p.fillStyle='#6f7d81';p.beginPath();p.arc(wheel,y+26,2,0,Math.PI*2);p.fill();
+ }
+ fill(x+8,y+21,w-14,5,'#273339');
+ path([[x,y+6],[x+5,y+1],[x+w-(engine?18:4),y+1],[x+w,y+(engine?10:5)],[x+w,y+23],[x,y+23]],paint);
+ fill(x+5,y+2,w-(engine?22:9),3,'#fff1d24a');
+ fill(x+2,y+16,w-4,3,'#f3c477');fill(x+2,y+20,w-4,2,'#151d2940');
+ if(engine){
+  path([[x+w-25,y+5],[x+w-15,y+5],[x+w-6,y+11],[x+w-25,y+11]],'#a0d5dd');
+  for(let i=0;i<4;i++)fill(x+12+i*4,y+7,2,7,'#291923a0');
+  fill(x+w-5,y+13,4,3,'#fcf4cd');fill(x+w-10,y+20,8,2,'#f6e2b9');
+ }else{
+  for(let dx=9;dx<w-18;dx+=14){
+   fill(x+dx,y+7,10,7,'#152d38');fill(x+dx+1,y+8,7,2,'#badad8ad');
+  }
+  fill(x+w-12,y+5,7,12,'#17273599');fill(x+w-11,y+6,4,4,'#87aeb6');
+ }
+}
+function renderRollingStock(p,i,x,y,direction,id,count=3){
+ const stride=108,w=102,span=(count-1)*stride+w;
+ p.save();
+ if(direction<0){p.translate(2*x+span,0);p.scale(-1,1)}
+ p.fillStyle='#10192091';p.fillRect(x+2,y+25,span-4,5);
+ for(let n=0;n<count;n++){
+  const left=x+n*stride;
+  rollingCar(p,left,y,w,rollingStock[(i+rollingStock.length)%rollingStock.length],n===count-1);
+  if(n<count-1){p.fillStyle='#181c22';p.fillRect(left+w,y+18,6,5)}
+ }
+ p.restore();
+ p.fillStyle='#fff1bf';p.font='bold 8px monospace';
+ p.fillText(id,x+(direction>0?span-65:16),y+15,48);
 }
 function train(i,lane,x,direction=1,id=trainId(i)){
- const y=161+52*lane-17,paint=colors[i];ctx.save();
- if(direction<0){ctx.translate(2*x+318,0);ctx.scale(-1,1)}
- box(x+3,y+25,314,5,'#121d1b91');
- for(let n=0;n<3;n++){const left=x+108*n;carriage(left,y,102,paint,n===2);if(n<2)box(left+102,y+19,6,4,'#192522')}
- ctx.restore();label(id,x+(direction>0?230:48),y+15,'#182b2a',9)
+ renderRollingStock(ctx,i,x,161+52*lane-17,direction,id);
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const demoTrains=[
@@ -957,5 +1008,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./advanced-v3.js"></script>
+</script><script src="./advanced-v4.js"></script>
 </html>
