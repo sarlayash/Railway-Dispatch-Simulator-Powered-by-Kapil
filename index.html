@@ -26,6 +26,8 @@
 @media(max-width:520px){.ledTimes{width:100%;margin-left:0;padding-top:5px;border-top:1px solid #554026;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.ledTrack.scrolling{animation:none}.ledTrack.scrolling span+span{display:none}.ledTrack{width:auto;white-space:normal}.ledTrack span{padding-right:0}}
 .announcementBoard .tag{display:block;margin:0 0 7px}
+.journey{margin-top:18px}.journey h2{font-size:clamp(23px,4vw,38px)}.journeyScene{width:100%;display:block;background:#223130;border-radius:8px;aspect-ratio:900/320}.journeyCaption{margin:12px 0;font-size:16px}.journeyCaption [lang=hi]{display:block;color:#ffd083;margin-bottom:5px}.stationRoute{display:flex;gap:8px;flex-wrap:wrap;padding:0;list-style:none;margin:14px 0}.stationRoute li{padding:6px 9px;border:1px solid #50605e;border-radius:5px;color:#dae3d9}.stationRoute [aria-current=step]{border-color:#efb65c;color:#ffdb9e;background:#584326}
+.testDialog{width:min(580px,calc(100% - 32px))}.testDialog select{display:block;width:100%;margin-top:5px;background:#132020;color:#eee9d9;border:1px solid #64786d;padding:8px;font:inherit;border-radius:5px}.testPicks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.testTracks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:13px 0}.testTracks div{display:grid;place-items:center;min-height:56px;text-align:center;background:#122525;border:1px solid #50605e;border-radius:5px;font-size:13px;padding:5px}.testTracks .occupied{border-color:#e6b96e;color:#ffe0a8}.testTracks .conflict{background:#5e302b;border-color:#ff9b8e;color:#ffe2da}.testResult{min-height:66px}
 </style>
 <header><div><div class="brand"><span>◆</span> INDIAN RAILWAYS</div><small>New Delhi Junction</small></div><time class="clock" id="wall"></time></header>
 <main>
@@ -35,10 +37,17 @@
 <p id="welcomeName"></p><p class="muted">Find the minimum number of platforms in each timetable. Clear a level to unlock the next one.</p>
 <div class="welcomeGrid" id="welcomeLevels"></div>
 </section>
+<section class="panel pad journey" id="journey" hidden aria-labelledby="journeyTitle">
+<p class="tag">Passenger journey · Coach C1 · Seat 18A</p><h2 id="journeyTitle" tabindex="-1"></h2>
+<ol id="journeyRoute" class="stationRoute" aria-label="Journey stops"></ol>
+<canvas class="journeyScene" id="journeyScene" width="900" height="320" role="img" aria-label="Passenger boarding, sitting by a train window, and alighting"></canvas>
+<p class="journeyCaption" id="journeyCaption" role="status"></p>
+<div class="actions"><button class="primary" id="journeyAction"></button><button class="primary" id="finalCertificate" hidden>Download certificate</button></div>
+</section>
 <div class="layout" id="stationLayout">
 <section aria-label="Station simulator">
 <div class="panel">
-<div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
+<div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
 <section class="announcementBoard" aria-labelledby="announcementTitle">
 <span class="tag" id="announcementTitle">Platform announcements</span>
 <div class="ledDisplay" aria-hidden="true">
@@ -61,16 +70,27 @@
 <div class="actions"><button class="primary" id="openGate">Play challenge</button><span id="introSoundSlot"></span></div><p class="muted appHelp" id="introSoundHelp" style="margin:10px 0 0">Turn on sound for train horns and announcements in Hindi, then English.</p>
 </section>
 <section class="panel pad" id="challenge" hidden aria-label="Level challenge">
-<p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="muted" id="brief"></p>
-<table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
+<p class="tag" id="levelLabel"></p><h2 id="mission"></h2><p class="mono muted" id="junction"></p><p class="muted" id="brief"></p>
+<table class="sheet"><thead><tr><th>Train</th><th>From</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
 <form class="controls" id="answerForm"><label>Minimum platforms<input id="answer" type="number" min="1" max="9" required placeholder="Enter count"></label><button class="primary" id="submit">Confirm</button></form>
 <p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p>
-<div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next level</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
+<div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next junction</button><button id="testCases">Platform test cases</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
 </section>
 </div>
 </main>
 <footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="gate"><p class="tag">Station entrance</p><h2>Platform ticket</h2><p class="muted">Enter your name to collect your ticket.</p><form id="gateForm"><label>Learner name<input id="name" maxlength="60" required autocomplete="off"></label><button class="primary">Issue ticket</button></form><div id="ticket" hidden></div><div class="actions"><button id="enter" class="primary" hidden>Enter station</button><button id="backToIntro" type="button">Back to intro</button></div></dialog>
+<dialog id="testDialog" class="testDialog" aria-labelledby="testTitle">
+<p class="tag">Platform test cases · 09:00</p><h2 id="testTitle">Can the trains enter?</h2>
+<label>Scenario<select id="testCase"><option value="conflict">Two trains arrive at the same time</option><option value="single">One train, five free platforms</option></select></label>
+<div class="testPicks">
+<label>Train A · from left<select id="testA"></select></label>
+<label id="testBLabel">Train B · from right<select id="testB"></select></label>
+</div>
+<div class="actions"><button class="primary" id="runTest">Test assignment</button><span id="testSoundSlot"></span><form method="dialog"><button>Back to junction</button></form></div>
+<div class="testTracks" id="testTracks" aria-label="Five platform assignments"></div>
+<p class="notice testResult" id="testResult" role="status"></p>
+</dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
@@ -78,6 +98,8 @@
 <script src="./announcements/bilingual-en-number.js"></script>
 <script src="./announcements/bilingual-en-arrival.js"></script>
 <script src="./announcements/bilingual-en-departure.js"></script>
+<script src="./announcements/journey-hi.js"></script>
+<script src="./announcements/journey-en.js"></script>
 <script>
 'use strict';
 const get=id=>document.getElementById(id);
@@ -88,6 +110,14 @@ const scenarios=[
  ['Express crossing','A long-stay train occupies a platform through several express services.',[[0,36],[1,10],[3,21],[6,18],[8,14],[19,25],[21,30]]],
  ['Grand terminal','Sweep the entire timetable and watch for multiple peaks.',[[0,5],[1,7],[3,13],[5,16],[7,22],[8,20],[10,25],[12,28],[20,32]]]
 ];
+const stops=[
+ {city:'New Delhi',name:'New Delhi Junction',code:'NDLS',sky:'#294750',roof:'#313d3c'},
+ {city:'Bengaluru',name:'KSR Bengaluru',code:'SBC',sky:'#2a5960',roof:'#403c37'},
+ {city:'Chennai',name:'MGR Chennai Central',code:'MAS',sky:'#3e6175',roof:'#693d34'},
+ {city:'Kolkata',name:'Howrah Junction',code:'HWH',sky:'#695051',roof:'#3e454c'},
+ {city:'Mumbai',name:'Mumbai CSMT',code:'CSMT',sky:'#42516a',roof:'#504052'}
+];
+const trainDirection=i=>i%2===0?1:-1;
 const colors=['#c46750','#4cb4ae','#dfab4d','#7d9ccb','#bd83aa','#69ad75','#9b88c6','#c59562','#7baac1'];
 const KEY='kapil-platform-control-v1';
 let profiles={};try{profiles=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
@@ -102,10 +132,11 @@ function minimum(rows){let current=0,high=0;for(const e of schedule(rows)){curre
 function stop(){running=false;runGeneration++;clearTimeout(timer);get('play').textContent='Run timetable'}
 function refresh(){
  get('xp').textContent=(profile?.done.length||0)*100+' XP';
- get('levels').replaceChildren(...scenarios.map((s,i)=>{const b=document.createElement('button');b.textContent='L'+(i+1)+(profile?.done.includes(i)?' ✓':'');b.title=s[0];b.disabled=!profile||(i>0&&!profile.done.includes(i-1));b.className=(i===level?'current ':'')+(profile?.done.includes(i)?'done':'');if(i===level)b.setAttribute('aria-current','step');b.onclick=()=>load(i);return b}));
+ get('levels').replaceChildren(...scenarios.map((s,i)=>{const b=document.createElement('button');b.textContent='L'+(i+1)+(profile?.done.includes(i)?' ✓':'');b.title=stops[i].city+' · '+s[0];b.disabled=!profile||(i>0&&!profile.done.includes(i-1));b.className=(i===level?'current ':'')+(profile?.done.includes(i)?'done':'');if(i===level)b.setAttribute('aria-current','step');b.onclick=()=>i===level?load(i):openJourney(i);return b}));
  const passed=profile?.done.includes(level);
- get('next').hidden=!passed||level===4;
- get('certificate').hidden=profile?.done.length!==5;
+ get('next').hidden=!passed||(level===4&&!!profile?.alighted);
+ get('next').textContent=level===4?'Deboard at Mumbai':'Travel to '+stops[level+1].city;
+ get('certificate').hidden=profile?.done.length!==5||!profile.alighted;
  get('submit').disabled=!profile||!!passed;get('answer').disabled=!profile||!!passed;
 }
 function rewind(){
@@ -117,7 +148,8 @@ function rewind(){
 function showView(view){
  const intro=view==='intro', welcome=view==='welcome', challenge=view==='challenge';
  get(intro?'introSoundSlot':'gameSoundSlot').append(get('sound'));
- get('stationLayout').hidden=welcome;
+ get('stationLayout').hidden=!(intro||challenge);
+ get('journey').hidden=view!=='journey';
  get('welcome').hidden=!welcome;
  get('demoPanel').hidden=!intro;
  get('challenge').hidden=get('dispatchControls').hidden=get('levels').hidden=!challenge;
@@ -130,18 +162,18 @@ function showWelcome(){
   const b=document.createElement('button'),number=document.createElement('span'),label=document.createElement('b'),status=document.createElement('span');
   const done=profile.done.includes(i);
   b.disabled=i>0&&!profile.done.includes(i-1);
-  number.textContent='LEVEL '+(i+1);label.textContent=title;
+  number.textContent='LEVEL '+(i+1);label.textContent=stops[i].city;label.title=title;
   status.textContent=done?'Completed · 100 XP':b.disabled?'Locked':'Play level';
   if(!b.disabled&&!done)b.classList.add('primary');
-  b.append(number,label,status);b.onclick=()=>load(i);return b;
+  const service=document.createElement('span');service.textContent=title;b.append(number,label,service,status);b.onclick=()=>openJourney(i);return b;
  }));
  get('welcomeTitle').focus();
 }
 get('showWelcome').onclick=showWelcome;
 function load(i){
- showView('challenge');level=i;const [title,brief,rows]=scenarios[i];events=schedule(rows);
+ showView('challenge');level=i;setJunction(i);get('junction').textContent=stops[i].name+' · '+stops[i].city;const [title,brief,rows]=scenarios[i];events=schedule(rows);
  get('levelLabel').textContent='Level '+(i+1)+' of 5';get('mission').textContent=title;get('brief').textContent=brief;
- get('board').innerHTML=rows.map(([a,d],n)=>'<tr><td><span style="color:'+colors[n]+'">●</span> '+trainId(n)+'</td><td>'+hhmm(a)+'</td><td>'+hhmm(d)+'</td></tr>').join('');
+ get('board').innerHTML=rows.map(([a,d],n)=>'<tr><td><span style="color:'+colors[n]+'">●</span> '+trainId(n)+'</td><td>'+(trainDirection(n)>0?'Left':'Right')+'</td><td>'+hhmm(a)+'</td><td>'+hhmm(d)+'</td></tr>').join('');
  get('answer').value='';get('feedback').className='notice';
  get('feedback').textContent=profile?.done.includes(i)?'Cleared · '+minimum(rows)+' platforms · 100 XP':'Count the maximum number of trains at the station together.';
  rewind();refresh();
@@ -151,7 +183,7 @@ function step(){
  const e=events[cursor++];let lane=held.get(e.i);const start=performance.now();
  if(e.delta>0){lane=0;while([...held.values()].includes(lane))lane++;held.set(e.i,lane)}else held.delete(e.i);
  motions=motions.filter(m=>m.i!==e.i);
- motions.push({i:e.i,lane,arrival:e.delta>0,start});
+ motions.push({i:e.i,lane,arrival:e.delta>0,start,direction:trainDirection(e.i)});
  peak=Math.max(peak,held.size);const audio=playStationAudio(trainId(e.i),lane,e.delta>0,scenarios[level][2][e.i]);
  get('simTime').textContent=hhmm(e.m);get('occupied').textContent=held.size;
  get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('active',held.has(i)));
@@ -177,7 +209,103 @@ get('answerForm').onsubmit=e=>{
  profile.done.push(level);if(profile.done.length===5)profile.completedAt=new Date().toISOString();save();
  f.textContent='Correct. Peak occupancy is '+correct+' · +100 XP.';refresh();
 };
-get('next').onclick=()=>load(level+1);
+get('next').onclick=()=>level===4?openJourney(4,true):openJourney(level+1);
+let trip;
+const journeyMessages=[
+ ['नई दिल्ली जंक्शन में आपका स्वागत है। अपनी सीट पर बैठें।','Welcome to New Delhi Junction. Board the train and take your seat.'],
+ ['अगला स्टेशन के एस आर बेंगलुरु है।','Next stop · KSR Bengaluru.'],
+ ['अगला स्टेशन एम जी आर चेन्नई सेंट्रल है।','Next stop · MGR Chennai Central.'],
+ ['अगला स्टेशन हावड़ा जंक्शन, कोलकाता है।','Next stop · Howrah Junction, Kolkata.'],
+ ['अगला स्टेशन मुंबई छत्रपति शिवाजी महाराज टर्मिनस है।','Next stop · Mumbai CSMT.'],
+ ['मुंबई अंतिम स्टेशन है। कृपया सावधानी से उतरें।','Mumbai is the final stop. Please alight carefully.']
+];
+function bilingualText(target,hi,en){
+ const first=document.createElement('span');first.lang='hi';first.textContent=hi;
+ const second=document.createElement('span');second.lang='en';second.textContent=en;
+ target.replaceChildren(first,second);
+}
+function openJourney(destination,final=false){
+ stop();stopStationAudio();trip={destination,final,phase:final?'readyToAlight':'readyToBoard',started:performance.now()};
+ showView('journey');
+ const stopName=stops[destination].name;
+ get('journeyTitle').textContent=final?'Final stop · '+stopName:destination===0?'Board at '+stopName:'Travel to '+stopName;
+ get('journeyRoute').replaceChildren(...stops.map(({city},i)=>{
+  const item=document.createElement('li');item.textContent=city;
+  if(i===destination)item.setAttribute('aria-current','step');
+  return item;
+ }));
+ const action=get('journeyAction');action.hidden=false;action.disabled=false;
+ get('finalCertificate').hidden=true;
+ action.textContent=final?'Deboard train':destination===0?'Board train':'Depart for '+stops[destination].city;
+ action.onclick=beginJourney;
+ const message=journeyMessages[final?5:destination];
+ bilingualText(get('journeyCaption'),message[0],name+' · '+message[1]);
+ get('journeyTitle').focus();
+}
+function beginJourney(){
+ trip.phase=trip.final?'alighting':'onboard';trip.started=performance.now();
+ get('journeyAction').disabled=true;
+ playLocalAnnouncement(trip.final?5:trip.destination);
+}
+function updateJourney(now){
+ if(!trip||get('journey').hidden)return;
+ const action=get('journeyAction'),elapsed=now-trip.started;
+ if(trip.phase==='onboard'&&elapsed>=6800){
+  trip.phase='arrived';action.disabled=false;
+  action.textContent='Enter '+stops[trip.destination].name;
+  action.onclick=()=>load(trip.destination);
+ }
+ if(trip.phase==='alighting'&&elapsed>=2600){
+  trip.phase='complete';profile.alighted=true;save();
+  get('journeyTitle').textContent='Journey complete · Mumbai CSMT';
+  bilingualText(get('journeyCaption'),'यात्रा पूरी हुई।',name+' has stepped onto the final platform. '+(profile.done.length*100)+' XP earned.');
+  action.hidden=true;get('finalCertificate').hidden=false;
+ }
+}
+get('finalCertificate').onclick=()=>get('certificate').onclick();
+const tests={first:get('testA'),second:get('testB'),mode:get('testCase')};
+for(const select of [tests.first,tests.second]){
+ for(let i=1;i<=5;i++){
+  const option=document.createElement('option');option.value=i;option.textContent='Platform '+i;
+  select.append(option);
+ }
+ select.value='3';
+}
+function testTracks(first=0,second=0,blocked=false){
+ get('testTracks').replaceChildren(...Array.from({length:5},(_,i)=>{
+  const n=i+1,p=document.createElement('div'),title=document.createElement('b'),status=document.createElement('span');
+  title.textContent='P'+n;
+  if(n===first||n===second)p.className=n===first&&blocked?'conflict':'occupied';
+  status.textContent=n===first?(blocked?'A in · B held':'Train A'):(n===second?'Train B':'Free');
+  p.append(title,status);return p;
+ }));
+}
+function resetTest(){
+ stopStationAudio();
+ get('testBLabel').hidden=tests.mode.value==='single';testTracks();
+ get('testResult').textContent=tests.mode.value==='single'?'Choose any of the five free platforms for Train A.':'Assign both trains to the same platform to test a conflict, then try different platforms.';
+ get('testResult').className='notice testResult';
+}
+get('testCases').onclick=()=>{stop();resetTest();get('testSoundSlot').append(get('sound'));get('testDialog').showModal()};
+tests.mode.onchange=resetTest;
+get('testDialog').addEventListener('close',()=>{stopStationAudio();get('gameSoundSlot').append(get('sound'))});
+get('runTest').onclick=()=>{
+ stopStationAudio();
+ const first=Number(tests.first.value),single=tests.mode.value==='single',second=single?0:Number(tests.second.value);
+ const blocked=first===second;
+ testTracks(first,second,blocked);
+ const result=get('testResult');result.className='notice testResult journeyCaption '+(blocked?'bad':'good');
+ if(blocked){
+  bilingualText(result,'संभव नहीं। प्लेटफॉर्म '+first+' पर केवल एक गाड़ी आ सकती है।','Not possible. Train A enters platform '+first+' and Train B waits for a free platform.');
+  playLocalAnnouncement(6,true);
+ }else if(single){
+  bilingualText(result,'गाड़ी प्लेटफॉर्म '+first+' पर आ सकती है।','Train A can enter platform '+first+'. Any of the five free platforms would work. Minimum needed: 1.');
+  playLocalAnnouncement(7);
+ }else{
+  bilingualText(result,'दोनों गाड़ियाँ अलग प्लेटफॉर्म पर आ सकती हैं।','Both trains can enter at 09:00 on different platforms. Minimum needed: 2.');
+  playLocalAnnouncement(8);
+ }
+};
 function gate(){
  get('gateForm').hidden=false;get('ticket').hidden=get('enter').hidden=true;
  get('name').value='';get('gate').showModal();
@@ -186,7 +314,7 @@ get('openGate').onclick=gate;
 get('backToIntro').onclick=()=>get('gate').close();
 function showIntro(){
  stop();stopStationAudio();profile=null;name='';held.clear();motions=[];demoStart=null;demoTick=-1;lastDemoTime=null;
- get('learner').textContent='Level 0 · Station intro';showView('intro');
+ get('learner').textContent='Level 0 · Station intro';setJunction(0);showView('intro');
 }
 get('gateForm').onsubmit=e=>{
  e.preventDefault();name=get('name').value.trim();if(!name){get('name').focus();return}
@@ -196,10 +324,10 @@ get('gateForm').onsubmit=e=>{
 };
 get('enter').onclick=()=>{
  const key='learner:'+name.toLocaleLowerCase();profile=profiles[key]||(profiles[key]={done:[]});
- stopStationAudio();get('learner').textContent=name+' · Platform ticket holder';get('gate').close();showWelcome();
+ stopStationAudio();get('learner').textContent=name+' · Coach C1 · Seat 18A';get('gate').close();showWelcome();
 };
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
-get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;save();load(0)};
+get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;save();showWelcome()};
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
 get('certificate').onclick=()=>{
  if(profile?.done.length!==5)return;
@@ -210,7 +338,7 @@ get('certificate').onclick=()=>{
  p.font='32px sans-serif';p.fillText('Awarded to',800,415);
  p.font='bold 83px Georgia';p.fillText(name,800,535,1320);
  p.font='36px sans-serif';p.fillText('Minimum Number of Railway Platforms',800,660);
- p.font='26px sans-serif';p.fillText('Greedy Approach  ·  5 of 5 levels completed',800,718);
+ p.font='26px sans-serif';p.fillText('Delhi · Bengaluru · Chennai · Kolkata · Mumbai',800,718);
  p.fillStyle='#e7b562';p.font='bold 57px monospace';p.fillText('500 XP EARNED',800,830);
  p.fillStyle='#f1ebd9';p.font='25px sans-serif';p.fillText(new Date(profile.completedAt).toLocaleString(),800,915);
  p.fillText('Powered By Kapil',800,990);
@@ -225,14 +353,14 @@ function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach((
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function label(s,x,y,color,size=13){ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.fillText(s,x,y)}
 const background=document.createElement('canvas');background.width=960;background.height=480;
-function station(){
- const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'#294750');g.addColorStop(1,'#8f9b7c');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
+function station(stop){
+ const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#8f9b7c');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
  circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#526b66');
  poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#3e5750');
  for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],i%2?'#324e43':'#3a584b')}
  box(0,133,960,347,'#4a4b42');box(0,127,960,8,'#333e36');
- box(305,81,350,50,'#7b6c52');poly([[282,83],[316,57],[644,57],[678,83]],'#313d3c');line(282,83,678,83,'#e6b16b',3);
- box(363,88,233,29,'#243b36');label('NEW DELHI JUNCTION',381,108,'#f0d8a6',18);
+ box(305,81,350,50,'#7b6c52');poly([[282,83],[316,57],[644,57],[678,83]],stop.roof);line(282,83,678,83,'#e6b16b',3);
+ box(348,88,263,29,'#243b36');ctx.save();ctx.textAlign='center';label(stop.name.toUpperCase(),480,108,'#f0d8a6',17);ctx.restore();
  for(const x of [321,613]){box(x,92,22,30,'#424946');box(x+3,96,16,17,'#dbb779');line(x+11,96,x+11,113,'#675845')}
  circle(709,82,19,'#263935');circle(709,82,15,'#f1e2b9');line(709,82,709,72,'#293936',2);line(709,82,718,82,'#293936',2);
  for(let i=0;i<6;i++){
@@ -248,7 +376,15 @@ function station(){
   for(const x of [32,922]){box(x,y-7,4,27,'#7d8780');box(x-4,y-15,12,18,'#1c2927')}
  }
 }
-station();background.getContext('2d').drawImage(c,0,0);
+function setJunction(i){
+ const stop=stops[i];station(stop);background.getContext('2d').drawImage(c,0,0);
+ get('stationBadge').textContent=stop.code+' · '+stop.city.toUpperCase();
+}
+function movementX(m,now){
+ const t=reduced?1:Math.max(0,Math.min(1,(now-m.start)/1050));
+ const edge=m.arrival?(m.direction>0?-333:965):(m.direction>0?965:-333);
+ return m.arrival?edge+(341-edge)*(1-(1-t)**3):341+(edge-341)*t*t;
+}
 function carriage(x,y,w,paint,cab){
  box(x+9,y+19,w-15,7,'#111b1b');
  for(const wheel of [x+18,x+w-20]){circle(wheel,y+26,5,'#142121');circle(wheel,y+26,2,'#83938c')}
@@ -413,6 +549,34 @@ function playStationAudio(trainId,lane,arrival,times){
  return announcementQueue;
 }
 const demoMinute=seconds=>Math.floor(seconds/4);
+function playLocalAnnouncement(index,alarm=false){
+ const audio=lastAudio;
+ if(!sound||audio?.state!=='running')return;
+ if(!stationBus){
+  stationBus=audio.createGain();stationBus.gain.value=.56;stationBus.connect(audio.destination);
+ }
+ const bus=stationBus,generation=audioGeneration;
+ if(alarm){
+  for(let i=0;i<4;i++){
+   const t=audio.currentTime+i*.18,osc=audio.createOscillator(),amp=audio.createGain();
+   osc.type='triangle';osc.frequency.value=i%2?520:780;
+   amp.gain.setValueAtTime(.11,t);amp.gain.exponentialRampToValueAtTime(.001,t+.15);
+   osc.connect(amp);amp.connect(bus);osc.start(t);osc.stop(t+.16);
+  }
+ }
+ const clips=Promise.all(announcementLanguages.map(language=>recording(audio,language+'-journey',index)));
+ announcementQueue=announcementQueue.then(async()=>{
+  const pair=await clips;
+  if(generation!==audioGeneration||!sound)return;
+  let start=audio.currentTime+(alarm?.68:.12);
+  for(const clip of pair){
+   if(!clip)continue;
+   const player=audio.createBufferSource();
+   player.buffer=clip.buffer;player.connect(bus);player.start(start,clip.offset,clip.duration);
+   start+=clip.duration+.2;
+  }
+ }).catch(()=>undefined);
+}
 function playDemoEvents(now){
  const previous=lastDemoTime;
  lastDemoTime=now;
@@ -454,20 +618,65 @@ function demoFrame(now){
  const approaching=state.filter(item=>item.status==='Approaching');
  get('demoEvent').textContent=approaching.length?approaching.map(item=>item.id+' approaching from the '+(item.direction===1?'left':'right')).join(' · '):stopped.length?(stopped.length+' '+(stopped.length===1?'train at a platform':'trains at platforms')):'Tracks clear';
 }
+const ride=get('journeyScene').getContext('2d');
+function rideBox(x,y,w,h,fill){ride.fillStyle=fill;ride.fillRect(x,y,w,h)}
+function rideLabel(label,x,y,color,size){
+ ride.fillStyle=color;ride.font='700 '+size+'px system-ui, sans-serif';ride.fillText(label,x,y,220);
+}
+function passenger(x,y,seated,stride=0){
+ ride.save();ride.translate(x,y);
+ ride.fillStyle='#dfaa7e';ride.beginPath();ride.arc(0,-61,12,0,Math.PI*2);ride.fill();
+ ride.fillStyle='#292322';ride.beginPath();ride.arc(0,-65,11,Math.PI,0);ride.fill();
+ rideBox(-13,-49,26,34,'#efb65c');rideBox(-18,-43,7,24,'#d49d73');
+ ride.strokeStyle='#27394b';ride.lineWidth=10;ride.lineCap='round';
+ ride.beginPath();
+ for(const side of [-1,1]){
+  ride.moveTo(side*7,-16);
+  if(seated){ride.lineTo(22+side*4,-10);ride.lineTo(35+side*4,6)}
+  else ride.lineTo(side*(8+stride),6);
+ }
+ ride.stroke();ride.restore();
+}
+function drawJourney(now){
+ if(!trip||get('journey').hidden)return;
+ updateJourney(now);
+ const {phase,destination,started}=trip,elapsed=Math.max(0,now-started),stop=stops[destination];
+ const inside=phase==='arrived'||phase==='readyToAlight'||(phase==='onboard'&&(destination>0||elapsed>2000));
+ const moving=phase==='onboard', shift=moving&&!reduced?elapsed*.075:0;
+ rideBox(0,0,900,320,inside?'#6d5143':stop.sky);
+ if(inside){
+  rideBox(48,28,804,183,'#26221c');rideBox(62,41,776,155,'#9cc1bd');
+  ride.save();ride.beginPath();ride.rect(62,41,776,155);ride.clip();
+  rideBox(62,122,776,74,'#668957');
+  for(let i=0;i<18;i++){
+   const x=((i*117-shift)%1050+1050)%1050-62,y=95+(i*17)%32;
+   rideBox(x,y,54,110,'#384f4b');rideBox(x+9,y+15,8,19,'#d4b87c');
+  }
+  ride.restore();rideBox(438,40,12,159,'#30261e');rideBox(0,250,900,70,'#504135');
+  rideBox(195,145,145,100,'#254f5b');rideBox(186,229,173,19,'#37707a');rideBox(198,245,14,33,'#2c3230');
+  passenger(278,227,true);rideLabel(name,375,277,'#ffdd9c',21);rideLabel('18A · WINDOW',185,300,'#ffdd9c',16);
+ }else{
+  rideBox(0,203,900,117,'#62695f');rideBox(0,213,900,5,'#e6bc6b');
+  rideBox(0,112,900,89,'#a84b3f');rideBox(0,171,900,9,'#f0c07d');
+  for(let x=36;x<900;x+=125)rideBox(x,127,73,31,'#283d45');
+  rideBox(571,115,68,91,'#162b2d');rideBox(571,201,68,7,'#e6bc6b');
+  rideBox(24,31,290,33,'#203431');rideLabel(stop.name.toUpperCase(),37,54,'#f3d5a1',17);
+  const progress=reduced?1:Math.min(1,elapsed/1850);
+  const x=phase==='alighting'||phase==='complete'?605-progress*270:phase==='onboard'?335+progress*270:335;
+  passenger(x,242,false,phase==='onboard'||phase==='alighting'?Math.sin(elapsed/48)*4:0);
+  rideLabel(name,Math.max(20,x-42),277,'#ffdd9c',18);
+ }
+}
 function draw(now){
  updateAnnouncementBoard(now);ctx.drawImage(background,0,0);
  if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
- if(!get('welcome').hidden){requestAnimationFrame(draw);return}
+ if(get('stationLayout').hidden){drawJourney(now);requestAnimationFrame(draw);return}
  for(let lane=0;lane<6;lane++){
   const y=161+52*lane;const inUse=[...held.values()].includes(lane);
   circle(34,y-9,3,inUse?'#f08058':'#60d8a0');circle(924,y-9,3,inUse?'#f08058':'#60d8a0');
  }
- for(const [i,lane] of held)if(!motions.some(m=>m.i===i))train(i,lane,341);
- for(const m of motions){
-  const t=reduced?1:Math.min(1,(now-m.start)/1050);
-  const x=m.arrival?-333+674*(1-(1-t)**3):341+665*t*t;
-  train(m.i,m.lane,x);
- }
+ for(const [i,lane] of held)if(!motions.some(m=>m.i===i))train(i,lane,341,trainDirection(i));
+ for(const m of motions)train(m.i,m.lane,movementX(m,now),m.direction);
  motions=motions.filter(m=>!reduced&&now-m.start<1050);
  requestAnimationFrame(draw);
 }
@@ -537,9 +746,8 @@ function atmosphere(now){
    f.fillStyle='#ffe3ac';f.fillRect(x-5,y-7,10,2);
   }
   for(const [i,lane] of held){
-   const motion=motions.find(m=>m.i===i);const t=motion?Math.min(1,(now-motion.start)/1050):1;
-   const x=motion&&!reduced?-333+674*(1-(1-t)**3):341;
-   glow(x+318,168+lane*52,32,'#fff5b97f','#fff5b900');
+   const motion=motions.find(m=>m.i===i),x=motion?movementX(motion,now):341;
+   glow(x+(trainDirection(i)>0?318:0),168+lane*52,32,'#fff5b97f','#fff5b900');
   }
  }
  if(conditions.clouds||conditions.rain){
