@@ -1,5 +1,5 @@
-const cacheName = 'ndls-dispatch-v10';
-const shell = ['./', './index.html', './manifest.webmanifest', './icon.svg', './announcements/journey-hi.js', './announcements/journey-en.js', './announcements/bilingual-hi-number.js', './announcements/bilingual-hi-arrival.js', './announcements/bilingual-hi-departure.js', './announcements/bilingual-en-number.js', './announcements/bilingual-en-arrival.js', './announcements/bilingual-en-departure.js'];
+const cacheName = 'ndls-dispatch-v11';
+const shell = ['./', './index.html', './advanced.js', './manifest.webmanifest', './icon.svg', './announcements/journey-hi.js', './announcements/journey-en.js', './announcements/bilingual-hi-number.js', './announcements/bilingual-hi-arrival.js', './announcements/bilingual-hi-departure.js', './announcements/bilingual-en-number.js', './announcements/bilingual-en-arrival.js', './announcements/bilingual-en-departure.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
