@@ -76,7 +76,7 @@
   <div id="advancedSweep" hidden>
    <div class="advancedTable"><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="advancedTimetable"></tbody></table></div>
    <form id="advancedForm" class="advancedForm">
-    <div><label>Minimum platforms<input id="advancedCount" type="number" min="1" max="6" required></label><label id="advancedTimeLabel">First peak time<input id="advancedTime" type="time" required></label><label id="nagpurTimeLabel" hidden>First peak time (optional)<select id="nagpurTime"></select></label></div>
+    <div><label>Minimum platforms<input id="advancedCount" type="number" min="1" max="6" required></label><label>First peak time (optional)<select id="advancedPeakTime"></select></label></div>
     <label id="advancedReasonLabel" hidden>Why is this the minimum?
      <select id="advancedReason"><option value="">Choose a reason</option><option value="total">Every train needs its own platform for the day.</option><option value="overlap">Overlapping trains each need a platform, and free platforms can be reused.</option><option value="order">Giving the earliest train platform 1 fixes the number needed.</option></select>
     </label>
@@ -86,7 +86,13 @@
     <button id="advancedRun">Run timetable</button><button id="advancedStep">Step event</button><button id="advancedReplay">Replay</button><button id="advancedReveal" hidden>Reveal trace</button>
    </div>
   </div>
-  <div class="advancedActions"><button id="nagpurResult" hidden>Show worked example</button></div>
+  <div class="advancedActions">
+   <button id="nagpurResult" hidden>Show worked example</button>
+   <button id="hyderabadHint" hidden>Show hint</button>
+   <button id="hyderabadExample" hidden>Show worked example</button>
+   <button id="hyderabadConflict" hidden>Find the first blocked train</button>
+  </div>
+  <p class="notice" id="hyderabadHelp" role="status" hidden></p>
   <p class="notice" id="advancedFeedback" role="status"></p>
   <div class="advancedActions"><button class="primary" id="advancedTrial" hidden>Replay with one fewer platform</button><button class="primary" id="advancedNext" hidden>Next mission</button></div>
  </div>
@@ -932,5 +938,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./advanced-v2.js"></script>
+</script><script src="./advanced-v3.js"></script>
 </html>
