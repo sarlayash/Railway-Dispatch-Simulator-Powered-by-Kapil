@@ -40,14 +40,15 @@
 .rcHeader{background:#0c1723;border-bottom:1px solid #314354}.rcBrand{display:flex;align-items:center;gap:11px}.rcMark{width:35px;height:35px;border:1px solid #ffc279;border-radius:9px;background:linear-gradient(145deg,#ffbb68,#c97736);color:#161e26;display:grid;place-items:center;font:bold 21px ui-monospace,monospace}.rcHeader .brand{font-size:14px;letter-spacing:.115em}.rcHeader small{display:block;margin-top:2px;font-size:12px}
 body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 73%);color:#f6ecda}.titleRow{position:relative;align-items:center;padding:28px 26px;border:1px solid #415263;border-radius:13px;background:linear-gradient(108deg,#152635 4%,#213a46 76%,#1d3440);overflow:hidden;isolation:isolate}.titleRow:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.27;background:repeating-linear-gradient(117deg,transparent 0 45px,#a0c2c319 46px 47px,transparent 48px 90px);mask-image:linear-gradient(to right,transparent 30%,#000 90%)}.titleRow h1{font-size:clamp(42px,6.7vw,98px);line-height:.92;max-width:11ch;letter-spacing:-.067em;margin:8px 0 15px;color:#ffefd4}.titleRow .caption{color:#d1dfe1}.heroAction{display:grid;justify-items:start;gap:8px;align-self:end;flex:0 1 auto;min-width:0}.heroRoute{overflow-wrap:anywhere}.heroAction .primary{padding:14px 20px}.heroRoute{margin:0;color:#e7c993;font:12px ui-monospace,monospace;letter-spacing:.055em}.layout{gap:18px;align-items:start}.panel{background:#152535;border-color:#3b5060;border-radius:13px;box-shadow:0 12px 28px #0003}.pad{padding:20px}.stationMast{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#101b25;border-bottom:1px solid #455968;padding:10px 14px;font:700 12px ui-monospace,monospace;color:#e9ba7a;letter-spacing:.08em}.stationMast span:last-child{font-weight:500;color:#a7c5c6}.sceneLabel{background:#10222aec;border-color:#67847e}.sceneLabel b{font-size:21px}.stationBadge{background:#10212be9}.weather{border-color:#3b5060;background:#132330}.weather .tag{color:#d6b37c}.weather button[aria-pressed=true]{background:#304956;border-color:#e9b675}.sim{background:#162735}.announcementBoard{background:#171b1e;border-color:#3d535a}.ledDisplay{background:radial-gradient(circle,#614529 .7px,transparent 1px) 0 0/4px 4px,#1d160f}.ledMessage,.ledTrack{color:#ffd080}.primary{background:linear-gradient(125deg,#ffd293,#efaa54);border-color:#ffc778;color:#151e26;box-shadow:0 3px 12px #e8a55325}.primary:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ffc57b;outline-offset:3px}.sheet th{color:#c2d0d4}.sheet td,.sheet th{border-color:#354958}.sheet tr.active td{color:#a7f0cc;background:#26494155}.welcome,.journey,.advanced{background:linear-gradient(155deg,#1c3442,#132332 72%)}dialog{background:#192c3a;border-color:#778c87}.ticketMark{display:block;border-bottom:1px dashed #936c3a;padding-bottom:7px;margin-bottom:8px;font:700 12px monospace;letter-spacing:.085em}.rcHeader .clock{font-size:13px}footer{border-color:#394a59}
 @media(max-width:650px){.titleRow{padding:22px 17px;align-items:start;flex-wrap:wrap}.titleRow h1{font-size:clamp(39px,10vw,65px)}.heroAction{width:100%}.heroAction .primary{width:100%}.heroRoute{font-size:11px}.stationMast{padding:8px 11px}.pad{padding:15px}}@media(max-width:400px){.rcHeader .brand{font-size:12px}.rcHeader .clock{font-size:11px}.rcMark{width:28px;height:28px}.sceneLabel{top:7px;left:7px;padding:4px 6px}.sceneLabel b{font-size:16px}}
+.learningDialog{width:min(580px,calc(100% - 30px));max-height:calc(100dvh - 28px);overflow:auto}.learningDialog fieldset{border:1px solid #596e79;border-radius:8px;margin:12px 0;padding:12px}.learningDialog fieldset label{display:flex;gap:8px;margin:9px 0;align-items:baseline;color:#f5efdb}.learningDialog input[type=radio]{width:auto;margin:0;accent-color:#efb65c}.learningDialog textarea{width:100%;background:#101d28;border:1px solid #687e81;border-radius:6px;color:#f5e9d1;padding:8px;font:inherit}.quickYard{width:100%;height:auto;display:block;background:#273f43;border-radius:8px;margin:10px 0}.sheet tr.peakTrain td{background:#5b4e2e;color:#fff0b4}
 </style>
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
 <main>
-<div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><div class="heroAction" id="heroAction"><p class="heroRoute">NEW DELHI · BENGALURU · CHENNAI · KOLKATA · MUMBAI</p><button class="primary" id="openGate">Play challenge</button></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
+<div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><div class="heroAction" id="heroAction"><p class="heroRoute">NEW DELHI · BENGALURU · CHENNAI · KOLKATA · MUMBAI</p><div class="actions"><button class="primary" id="quickDispatch">Try a quick dispatch</button><button id="openGate">Play challenge</button></div></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
 <section class="panel pad welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
 <p class="tag">Dispatcher briefing</p><h2 id="welcomeTitle" tabindex="-1">Welcome to New Delhi Junction</h2>
 <p id="welcomeName"></p><p class="muted">Find the minimum number of platforms in each timetable. Clear a level to unlock the next one.</p>
-<div class="welcomeGrid" id="welcomeLevels"></div>
+<div class="actions"><button class="primary" id="resumeJourney" hidden>Resume journey</button></div><div class="welcomeGrid" id="welcomeLevels"></div>
 </section>
 <style>
 .passengerBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:12px 0;padding:11px;background:#112633;border:1px solid #4a6674;border-radius:8px}.passengerBoard div{min-width:0;padding:3px 7px}.passengerBoard dt{font:700 12px monospace;color:#bed2d4}.passengerBoard dd{margin:4px 0 0;font-weight:800;color:#ffe0a5}.journeyWhy{color:#cbdadc;margin:4px 0 11px;font-size:14px}.journeyStage{min-height:1.4em;color:#e8c18b;margin:8px 0 0}
@@ -60,12 +61,12 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <canvas class="journeyScene" id="journeyScene" width="900" height="320" role="img" aria-label="Passenger with luggage on the platform, in a sleeper coach, and at the destination"></canvas>
 <p class="journeyStage mono" id="tripStage" role="status"></p>
 <p class="journeyCaption" id="journeyCaption" role="status"></p>
-<div class="actions"><button class="primary" id="journeyAction"></button><button class="primary" id="finalCertificate" hidden>Download certificate</button></div>
+<div class="actions"><button class="primary" id="journeyAction"></button><button id="skipJourney" hidden>Skip to junction</button><button class="primary" id="finalCertificate" hidden>Download certificate</button></div>
 </section>
 <section class="panel pad advanced" id="advancedPanel" hidden aria-labelledby="advancedTitle">
 <div class="advancedHead"><div><p class="tag">Rail Command India · Advanced Track</p><h2 id="advancedTitle" tabindex="-1"></h2><ol class="stationRoute advancedRoute" id="advancedRoute" aria-label="Advanced journey stops"></ol></div><strong class="xp mono" id="advancedXP"></strong></div>
 <div class="advancedNav" id="advancedNav" aria-label="Advanced missions"></div>
-<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button></div>
+<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button><button id="advancedFinalCheck" hidden>Take final challenge</button><button id="shareDispatch" hidden>Share a dispatch challenge</button></div>
 <p id="advancedClassNote" class="notice" hidden>Ask the room to vote before committing a prediction. Reveal the event trace when you are ready to discuss.</p>
 <div class="advancedGrid">
  <div>
@@ -154,12 +155,16 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 </details>
 <table class="sheet"><thead><tr><th>Train</th><th>From</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
 <form class="controls" id="answerForm"><label>Minimum platforms<input id="answer" type="number" min="1" max="9" required placeholder="Enter count"></label><button class="primary" id="submit">Confirm</button></form>
-<p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p>
+<p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p><p id="beginnerPeak" class="notice" role="status" hidden></p>
 <div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next junction</button><button id="testCases">Platform test cases</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
 </section>
 </div>
 </main>
 <footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="advancedLauncher" hidden>Advanced Track</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
+<dialog id="quickDialog" class="learningDialog" aria-labelledby="quickTitle"><p class="tag">Signal control</p><h2 id="quickTitle">One train is approaching</h2><p>It arrives at 09:03. Platform 1 is occupied until 09:04. Which platform should it enter?</p><canvas id="quickYard" class="quickYard" width="900" height="270" role="img" aria-label="A train approaches two platforms. Platform 1 is occupied."></canvas><div class="actions"><button id="quickP1">Assign platform 1</button><button id="quickP2">Assign platform 2</button></div><p id="quickFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="quickTicket" hidden>Get your ticket</button><form method="dialog"><button>Back to station</button></form></div></dialog>
+<dialog id="haltQuiz" class="learningDialog" aria-labelledby="haltTitle"><p class="tag" id="haltStation"></p><h2 id="haltTitle">Platform check</h2><form id="haltForm"><fieldset><legend id="haltQuestion"></legend><div id="haltChoices"></div></fieldset><div class="actions"><button class="primary" id="haltCheck">Check answer</button><button id="haltContinue" type="button" hidden>Enter junction</button></div></form><p class="notice" id="haltFeedback" role="status"></p></dialog>
+<dialog id="freshDispatch" class="learningDialog" aria-labelledby="freshTitle"><p class="tag">Dispatch challenge</p><h2 id="freshTitle">A new timetable</h2><p>Find the minimum. At the same minute, count arrivals before departures.</p><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="freshRows"></tbody></table><form id="freshForm"><label>Minimum platforms<input type="number" id="freshCount" min="1" max="6" required></label><label for="freshReason">Explain your answer in one sentence</label><textarea id="freshReason" required rows="2" maxlength="320"></textarea><div class="advancedActions"><button class="primary" id="freshCheck">Check answer</button><button type="button" id="freshHint">Show hint</button></div></form><p id="freshFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="freshFinish" hidden>Finish challenge</button><button id="freshClose">Back to station</button></div></dialog>
+<dialog id="shareDialog" class="learningDialog"><h2>Share a dispatch challenge</h2><p>This link opens the practice timetable.</p><label>Challenge link<input id="shareUrl" readonly></label><div class="advancedActions"><button class="primary" id="copyDispatch">Copy link</button><form method="dialog"><button>Close</button></form></div><p id="shareFeedback" class="notice" role="status"></p></dialog>
 <dialog id="advancedInvite" aria-labelledby="advancedInviteTitle">
 <p class="tag">Incoming message · Mumbai CSMT</p><h2 id="advancedInviteTitle">Another journey awaits</h2>
 <p>You’ve earned your beginner certificate. Ready to take command of the signals on a new route?</p>
@@ -234,10 +239,12 @@ function refresh(){
  get('certificate').hidden=profile?.done.length!==5||!profile.alighted;
  get('submit').disabled=!profile||!!passed;get('answer').disabled=!profile||!!passed;
 }
+let beginnerPrediction=null,beginnerPeakShown=false;
 function rewind(){
+ beginnerPeakShown=false;get('beginnerPeak').hidden=true;
  stop();stopStationAudio();cursor=0;peak=0;held.clear();motions=[];get('simTime').textContent='08:54';get('occupied').textContent='0';
  get('event').textContent='Station ready. First arrival at 09:00.';
- get('board').querySelectorAll('tr').forEach(row=>row.classList.remove('active'));
+ get('board').querySelectorAll('tr').forEach(row=>row.classList.remove('active','peakTrain'));
  get('play').disabled=get('step').disabled=!profile;
 }
 function showView(view){
@@ -254,7 +261,7 @@ function showView(view){
 }
 function showWelcome(){
  stop();stopStationAudio();showView('welcome');refresh();
- get('welcomeName').textContent='Platform ticket issued to '+name+'.';
+ get('welcomeName').textContent='Platform ticket issued to '+name+'.';window.learning?.showResume();
  get('welcomeLevels').replaceChildren(...scenarios.map(([title],i)=>{
   const b=document.createElement('button'),number=document.createElement('span'),label=document.createElement('b'),status=document.createElement('span');
   const done=profile.done.includes(i);
@@ -268,6 +275,7 @@ function showWelcome(){
 }
 get('showWelcome').onclick=showWelcome;
 function load(i){
+ beginnerPrediction=null;
  get('chennaiHint').hidden=i!==2;get('chennaiHint').open=false;
  showView('challenge');level=i;setJunction(i);get('junction').textContent=stops[i].name+' · '+stops[i].city;const [title,brief,rows]=scenarios[i];events=schedule(rows);
  get('levelLabel').textContent='Level '+(i+1)+' of 5';get('mission').textContent=title;get('brief').textContent=brief;
@@ -285,7 +293,15 @@ function step(){
  peak=Math.max(peak,held.size);const audio=playStationAudio(trainId(e.i),lane,e.delta>0,scenarios[level][2][e.i]);
  get('simTime').textContent=hhmm(e.m);get('occupied').textContent=held.size;
  get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('active',held.has(i)));
- get('event').textContent=trainId(e.i)+(e.delta>0?' arrived at':' departed from')+' platform '+(lane+1)+'.'+(cursor===events.length?' Timetable complete. Peak: '+peak+'.':'');
+ get('event').textContent=trainId(e.i)+(e.delta>0?' arrived at':' departed from')+' platform '+(lane+1)+'.'+(cursor===events.length?' Timetable complete.':'');
+ if(!beginnerPeakShown&&held.size===minimum(scenarios[level][2])){
+  beginnerPeakShown=true;
+  if(running)stop();
+  const callout=get('beginnerPeak');callout.hidden=false;
+  const trains=[...held.keys()].map(trainId).join(', ');
+  callout.textContent='Peak at '+hhmm(e.m)+' · '+held.size+' trains together: '+trains+'.'+(beginnerPrediction!==null?' Your prediction: '+beginnerPrediction+'.':'');
+  get('board').querySelectorAll('tr').forEach((r,i)=>r.classList.toggle('peakTrain',held.has(i)));
+ }
  if(cursor===events.length){stop();get('play').disabled=get('step').disabled=true}
  return audio;
 }
@@ -297,11 +313,20 @@ async function runTimetable(){
   timer=setTimeout(runTimetable,Math.max(1450,pause));
  }
 }
-get('play').onclick=()=>{if(running){stop();return}running=true;get('play').textContent='Pause';runTimetable()};
-get('step').onclick=()=>{stop();step()};get('replay').onclick=rewind;
+function readyForTimetable(){
+ if(!profile)return false;
+ if(profile.done.includes(level)||beginnerPrediction!==null)return true;
+ const answer=get('answer');
+ if(answer.value&&answer.validity.valid){beginnerPrediction=Number(answer.value);return true}
+ get('feedback').textContent='Enter your predicted platform count, then run or step through the timetable.';
+ answer.focus();return false;
+}
+get('play').onclick=()=>{if(running){stop();return}if(!readyForTimetable())return;running=true;get('play').textContent='Pause';runTimetable()};
+get('step').onclick=()=>{stop();if(readyForTimetable())step()};get('replay').onclick=rewind;
 get('answerForm').onsubmit=e=>{
  e.preventDefault();if(!profile||profile.done.includes(level))return;
- const guess=Number(get('answer').value), correct=minimum(scenarios[level][2]),f=get('feedback');
+ const guess=Number(get('answer').value);if(beginnerPrediction===null)beginnerPrediction=guess;
+ const correct=minimum(scenarios[level][2]),f=get('feedback');
  f.className='notice '+(guess===correct?'good':'bad');
  if(guess!==correct){f.textContent=guess<correct?'At least one moment needs more platforms. Sweep the events and check the peak.':'Look for departures that free a platform before the next arrival. Check the peak again.';return}
  profile.done.push(level);if(profile.done.length===5)profile.completedAt=new Date().toISOString();save();
@@ -356,7 +381,7 @@ function openJourney(destination,final=false){
   if(i===destination)item.setAttribute('aria-current','step');
   return item;
  }));
- const action=get('journeyAction');action.hidden=false;action.disabled=false;
+ const action=get('journeyAction');action.hidden=false;action.disabled=false;get('skipJourney').hidden=true;
  get('finalCertificate').hidden=true;
  action.textContent=final?'Deboard train':destination===0?'Board train':'Depart for '+stops[destination].city;
  action.onclick=beginJourney;
@@ -366,7 +391,7 @@ function openJourney(destination,final=false){
 }
 function beginJourney(){
  trip.phase=trip.final?'alighting':'onboard';trip.started=performance.now();
- get('journeyAction').disabled=true;
+ get('journeyAction').disabled=true;get('skipJourney').hidden=trip.final;
  if(trip.final){playLocalAnnouncement(5);return}
  if(trip.destination===0){
   playStationAudio(passengerTrain,trip.service.lane,true,trip.service.times);playLocalAnnouncement(0);
@@ -386,13 +411,7 @@ function updateJourney(now){
   bilingualText(get('journeyCaption'),message[0],message[1]+' Scheduled arrival '+hhmm(service.times[0])+' at Platform '+(service.lane+1)+'.');
   playLocalAnnouncement(destination);
  }
- if(trip.phase==='onboard'&&elapsed>=(destination===0?5200:12200)){
-  trip.phase='arrived';action.disabled=false;showPassengerBoard(destination,service);
-  if(destination>0)playStationAudio(passengerTrain,service.lane,true,service.times);
-  bilingualText(get('journeyCaption'),'गाड़ी प्लेटफॉर्म '+(service.lane+1)+' पर पहुँच गई है।',passengerTrain+' is at Platform '+(service.lane+1)+' · '+stops[destination].name+'.');
-  action.textContent='Enter '+stops[trip.destination].name;
-  action.onclick=()=>load(trip.destination);
- }
+ if(trip.phase==='onboard'&&elapsed>=(destination===0?5200:12200))arriveJourney();
  if(trip.phase==='alighting'&&elapsed>=3200){
   trip.phase='complete';profile.alighted=true;save();
   get('journeyTitle').textContent='Journey complete · Mumbai CSMT';
@@ -400,6 +419,16 @@ function updateJourney(now){
   action.hidden=true;get('finalCertificate').hidden=false;
  }
 }
+function arriveJourney(){
+ if(trip?.phase!=='onboard')return;
+ const {destination,service}=trip;
+ trip.phase='arrived';get('skipJourney').hidden=true;showPassengerBoard(destination,service);
+ if(destination>0)playStationAudio(passengerTrain,service.lane,true,service.times);
+ bilingualText(get('journeyCaption'),'गाड़ी प्लेटफॉर्म '+(service.lane+1)+' पर पहुँच गई है।',passengerTrain+' is at Platform '+(service.lane+1)+' · '+stops[destination].name+'.');
+ const action=get('journeyAction');action.disabled=false;action.textContent='Enter '+stops[destination].name;
+ action.onclick=()=>window.learning?window.learning.checkHalt(destination,()=>load(destination)):load(destination);
+}
+get('skipJourney').onclick=arriveJourney;
 get('finalCertificate').onclick=()=>get('certificate').onclick();
 const tests={first:get('testA'),second:get('testB'),mode:get('testCase')};
 for(const select of [tests.first,tests.second]){
@@ -466,7 +495,7 @@ get('enter').onclick=()=>{
  stopStationAudio();get('learner').textContent=name+' · Coach C1 · Seat 18A';get('gate').close();showWelcome();
 };
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
-get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;delete profile.advanced;save();showWelcome()};
+get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;delete profile.advanced;delete profile.halts;save();showWelcome()};
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
 function downloadDispatchCertificate({learner,advanced=false,completedAt,onDownload}){
  const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1100;
@@ -1020,6 +1049,7 @@ function drawBrakeDust(x,lane,direction,t){
  ctx.restore();
 }
 function draw(now){
+ if(get('quickDialog').open){requestAnimationFrame(draw);return}
  updateAnnouncementBoard(now);ctx.drawImage(background,0,0);
  if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
  if(get('stationLayout').hidden){drawJourney(now);requestAnimationFrame(draw);return}
@@ -1163,5 +1193,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./advanced-v5.js"></script>
+</script><script src="./learning.js"></script><script src="./advanced-v6.js"></script>
 </html>
