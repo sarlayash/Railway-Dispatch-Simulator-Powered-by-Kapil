@@ -557,7 +557,9 @@ function renderRollingStock(p,i,x,y,direction,id,count=3){
  }
  p.restore();
  p.fillStyle='#fff1bf';p.font='bold 8px monospace';
- p.fillText(id,x+(direction>0?span-65:16),y+15,48);
+ if(id==='NDLS 01'){
+  p.fillText('INDIAN RAILWAYS',x+span-85,y+14,72);
+ }else p.fillText(id,x+(direction>0?span-65:16),y+15,48);
 }
 function train(i,lane,x,direction=1,id=trainId(i)){
  renderRollingStock(ctx,i,x,161+52*lane-17,direction,id);
@@ -756,10 +758,32 @@ function playDemoEvents(now){
   if(previous<departure&&departure<=now)playStationAudio(train.id,train.lane,false,times);
  }
 }
+const openingFrame=document.createElement('canvas');
+openingFrame.width=c.width;openingFrame.height=c.height;
+const openingPixels=openingFrame.getContext('2d');
+function drawOpeningCamera(elapsed,engine){
+ const hold=2.45,end=5.15;
+ if(reduced||elapsed>=end)return;
+ const t=Math.max(0,(elapsed-hold)/(end-hold));
+ const pullback=t*t*(3-2*t),zoom=1+1.95*(1-pullback);
+ const width=c.width/zoom,height=c.height/zoom;
+ const nose=engine.x+318;
+ const left=Math.max(0,Math.min(c.width-width,nose-width*.63));
+ const top=Math.max(0,Math.min(c.height-height,160-height*.56));
+ openingPixels.clearRect(0,0,c.width,c.height);
+ openingPixels.drawImage(c,0,0);
+ ctx.drawImage(openingFrame,left,top,width,height,0,0,c.width,c.height);
+ const matte=Math.round(16*(1-pullback));
+ if(matte){
+  box(0,0,c.width,matte,'#0d1721');
+  box(0,c.height-matte,c.width,matte,'#0d1721');
+ }
+}
 function demoFrame(now){
  demoStart??=now;
  playDemoEvents(now);
- const t=((now-demoStart)/1000)%demoLength, minute=demoMinute(t);
+ const elapsed=(now-demoStart)/1000;
+ const t=elapsed%demoLength, minute=demoMinute(t);
  const state=demoTrains.map(train=>{
   const arrive=(t-train.start)/2.7, depart=(t-train.leave)/2.3;
   const status=arrive<0?'Expected':arrive<1?'Approaching':depart<0?'At platform':depart<1?'Departing':'Departed';
@@ -781,6 +805,7 @@ function demoFrame(now){
    if(item.status==='Approaching')drawBrakeDust(item.x,item.lane,item.direction,(t-item.start)/2.7);
   }
  }
+ drawOpeningCamera(elapsed,state[0]);
  const tick=minute+state.map(item=>item.status).join('|');
  if(tick===demoTick)return;
  demoTick=tick;
