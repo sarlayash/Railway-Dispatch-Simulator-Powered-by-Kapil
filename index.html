@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rail Command India | Railway Dispatch Simulator</title><meta name="apple-mobile-web-app-title" content="Rail Command India"><meta name="theme-color" content="#23292a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./station-fonts.css"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101718;color:#eee9d9;font:16px system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px);border-bottom:1px solid #314041}footer{border-top:1px solid #314041;border-bottom:0;color:#a7b7af;margin-top:26px}main{max-width:1500px;margin:auto;padding:24px clamp(16px,4vw,64px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,66px);line-height:1;letter-spacing:-.055em}h2{font-size:21px}small,.muted{color:#a7b7af}.mono,.tag,button,time,th{font-family:ui-monospace,Consolas,monospace}.tag{color:#efb65c;letter-spacing:.12em;font-size:13px;text-transform:uppercase}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:#efb65c}.clock{text-align:right;color:#efb65c}.toolbar,.actions,.levels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:18px}.panel{background:#192426;border:1px solid #374647;border-radius:12px;overflow:hidden}.pad{padding:18px}.scene{position:relative;background:#233638}.scene canvas{width:100%;display:block;aspect-ratio:960/480}.sceneLabel{position:absolute;top:14px;left:14px;background:#111b1be8;border:1px solid #46605a;border-radius:6px;padding:8px 10px}.sceneLabel b{display:block;color:#fae6b9}.sim{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;align-items:center}.sim strong{font-size:22px;color:#efb65c}.levels button{flex:1;min-width:44px}.levels .current{border-color:#efb65c;color:#efb65c}.levels .done{background:#294639}.levels{margin-top:13px}.titleRow{display:flex;justify-content:space-between;align-items:end;gap:12px}.xp{font-size:20px;color:#efb65c;white-space:nowrap}.caption{margin:0;color:#a7b7af}.sheet{width:100%;border-collapse:collapse;margin:4px 0 14px}.sheet th,.sheet td{text-align:left;padding:7px 4px;border-bottom:1px solid #394748;font-variant-numeric:tabular-nums}.sheet th{font-size:13px;color:#a7b7af}.sheet tr.active td{color:#a5efd3}.sheet td:last-child,.sheet th:last-child{text-align:right}.controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.controls label{flex:1;min-width:105px}label{display:block;color:#c5cec2;font-size:14px}input{width:100%;margin-top:5px;background:#101819;color:#f6eedb;border:1px solid #50605e;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer;padding:10px 12px;color:#e9eee4;background:#293639;border:1px solid #526463;border-radius:6px;font-weight:700;font-size:13px}button:hover:not(:disabled){filter:brightness(1.23)}button:disabled{opacity:.42;cursor:default}.primary{background:#efb65c;border-color:#efb65c;color:#1b2422}.notice{margin:12px 0 0;line-height:1.45;color:#d7dfd3}.good{color:#a5efd3}.bad{color:#ffc095}details{margin-top:16px;color:#c0cdc4}summary{cursor:pointer}details p{margin:8px 0 0}dialog{width:min(460px,calc(100% - 32px));background:#1d292a;border:1px solid #677a71;color:#f4ead4;padding:26px;border-radius:14px}dialog::backdrop{background:#0a1012c9;backdrop-filter:blur(4px)}#ticket{border:1px dashed #b1833b;background:#f1d59c;color:#28281f;padding:16px;margin:15px 0;border-radius:5px}#ticket b{font-size:25px;overflow-wrap:anywhere}#gateForm button{margin-top:14px}[hidden]{display:none!important}@media(max-width:880px){.layout{grid-template-columns:1fr}.titleRow{align-items:start}.clock{font-size:13px}}@media(max-width:420px){header{align-items:start}.sim{flex-wrap:wrap}footer{flex-wrap:wrap}}
+*{box-sizing:border-box}body{margin:0;background:#101718;color:#eee9d9;font:16px system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px);border-bottom:1px solid #314041}footer{border-top:1px solid #314041;border-bottom:0;color:#a7b7af;margin-top:26px}main{max-width:1500px;margin:auto;padding:24px clamp(16px,4vw,64px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,66px);line-height:1;letter-spacing:-.055em}h2{font-size:21px}small,.muted{color:#a7b7af}.mono,.tag,button,time,th{font-family:ui-monospace,Consolas,monospace}.tag{color:#efb65c;letter-spacing:.12em;font-size:13px;text-transform:uppercase}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:#efb65c}.clock{text-align:right;color:#efb65c}.toolbar,.actions,.levels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:18px}.panel{background:#192426;border:1px solid #374647;border-radius:12px;overflow:hidden}.pad{padding:18px}.scene{position:relative;background:#233638}.scene canvas{width:100%;display:block;aspect-ratio:960/480}.sceneLabel{position:absolute;top:14px;left:14px;background:#111b1be8;border:1px solid #46605a;border-radius:6px;padding:8px 10px}.sceneLabel b{display:block;color:#fae6b9}.sim{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;align-items:center}.sim strong{font-size:22px;color:#efb65c}.levels button{flex:1;min-width:44px}.levels .current{border-color:#efb65c;color:#efb65c}.levels .done{background:#294639}.levels{margin-top:13px}.titleRow{display:flex;justify-content:space-between;align-items:end;gap:12px}.xp{font-size:20px;color:#efb65c;white-space:nowrap}.caption{margin:0;color:#a7b7af}.sheet{width:100%;border-collapse:collapse;margin:4px 0 14px}.sheet th,.sheet td{text-align:left;padding:7px 4px;border-bottom:1px solid #394748;font-variant-numeric:tabular-nums}.sheet th{font-size:13px;color:#a7b7af}.sheet tr.active td{color:#a5efd3}.sheet td:last-child,.sheet th:last-child{text-align:right}.controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.controls select,.learningDialog select{width:100%;display:block;margin-top:5px;padding:10px;border:1px solid #85877a;border-radius:6px;background:#fffdf7;color:#292e2c;font:inherit}.controls label{flex:1;min-width:105px}label{display:block;color:#c5cec2;font-size:14px}input{width:100%;margin-top:5px;background:#101819;color:#f6eedb;border:1px solid #50605e;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer;padding:10px 12px;color:#e9eee4;background:#293639;border:1px solid #526463;border-radius:6px;font-weight:700;font-size:13px}button:hover:not(:disabled){filter:brightness(1.23)}button:disabled{opacity:.42;cursor:default}.primary{background:#efb65c;border-color:#efb65c;color:#1b2422}.notice{margin:12px 0 0;line-height:1.45;color:#d7dfd3}.good{color:#a5efd3}.bad{color:#ffc095}details{margin-top:16px;color:#c0cdc4}summary{cursor:pointer}details p{margin:8px 0 0}dialog{width:min(460px,calc(100% - 32px));background:#1d292a;border:1px solid #677a71;color:#f4ead4;padding:26px;border-radius:14px}dialog::backdrop{background:#0a1012c9;backdrop-filter:blur(4px)}#ticket{border:1px dashed #b1833b;background:#f1d59c;color:#28281f;padding:16px;margin:15px 0;border-radius:5px}#ticket b{font-size:25px;overflow-wrap:anywhere}#gateForm button{margin-top:14px}[hidden]{display:none!important}@media(max-width:880px){.layout{grid-template-columns:1fr}.titleRow{align-items:start}.clock{font-size:13px}}@media(max-width:420px){header{align-items:start}.sim{flex-wrap:wrap}footer{flex-wrap:wrap}}
 </style><style>
 .weather{padding:12px 16px;border-top:1px solid #374647;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .weather button[aria-pressed=true]{background:#43574f;border-color:#efb65c;color:#ffe0a9}
@@ -142,7 +142,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
   <div id="advancedSweep" hidden>
    <div class="advancedTable"><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="advancedTimetable"></tbody></table></div>
    <form id="advancedForm" class="advancedForm">
-    <div><label>Minimum platforms<input id="advancedCount" type="number" min="1" max="6" required></label><label>First peak time (optional)<select id="advancedPeakTime"></select></label></div>
+    <div><label>Minimum platforms<select id="advancedCount" required></select></label><label>First peak time (optional)<select id="advancedPeakTime"></select></label></div>
     <label id="advancedReasonLabel" hidden>Why is this the minimum?
      <select id="advancedReason"><option value="">Choose a reason</option><option value="total">Every train needs its own platform for the day.</option><option value="overlap">Overlapping trains each need a platform, and free platforms can be reused.</option><option value="order">Giving the earliest train platform 1 fixes the number needed.</option></select>
     </label>
@@ -200,7 +200,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
  <p>Use the same order in your timetable. Check occupancy after each arrival, before subtracting any departures at that same minute.</p>
 </details>
 <table class="sheet"><thead><tr><th>Train</th><th>From</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
-<form class="controls" id="answerForm"><label>Minimum platforms<input id="answer" type="number" min="1" max="9" required placeholder="Enter count"></label><button class="primary" id="submit">Confirm</button></form>
+<form class="controls" id="answerForm"><label>Minimum platforms<select id="answer" required></select></label><button class="primary" id="submit">Confirm</button></form>
 <p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p><p id="beginnerPeak" class="notice" role="status" hidden></p>
 <div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next junction</button><button id="testCases">Platform test cases</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
 </section>
@@ -208,8 +208,13 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 </main>
 <footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="advancedLauncher" hidden>Advanced Track</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="quickDialog" class="learningDialog" aria-labelledby="quickTitle"><p class="tag">Signal control</p><h2 id="quickTitle">One train is approaching</h2><p>It arrives at 09:03. Platform 1 is occupied until 09:04. Which platform should it enter?</p><canvas id="quickYard" class="quickYard" width="900" height="270" role="img" aria-label="A train approaches two platforms. Platform 1 is occupied."></canvas><div class="actions"><button id="quickP1">Assign platform 1</button><button id="quickP2">Assign platform 2</button></div><p id="quickFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="quickTicket" hidden>Get your ticket</button><form method="dialog"><button>Back to station</button></form></div></dialog>
-<dialog id="haltQuiz" class="learningDialog" aria-labelledby="haltTitle"><p class="tag" id="haltStation"></p><h2 id="haltTitle">Platform check</h2><form id="haltForm"><fieldset><legend id="haltQuestion"></legend><div id="haltChoices"></div></fieldset><div class="actions"><button class="primary" id="haltCheck">Check answer</button><button id="haltContinue" type="button" hidden>Enter junction</button></div></form><p class="notice" id="haltFeedback" role="status"></p></dialog>
-<dialog id="freshDispatch" class="learningDialog" aria-labelledby="freshTitle"><p class="tag">Dispatch challenge</p><h2 id="freshTitle">A new timetable</h2><p>Find the minimum. At the same minute, count arrivals before departures.</p><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="freshRows"></tbody></table><form id="freshForm"><label>Minimum platforms<input type="number" id="freshCount" min="1" max="6" required></label><label for="freshReason">Explain your answer in one sentence</label><textarea id="freshReason" required rows="2" maxlength="320"></textarea><div class="advancedActions"><button class="primary" id="freshCheck">Check answer</button><button type="button" id="freshHint">Show hint</button></div></form><p id="freshFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="freshFinish" hidden>Finish challenge</button><button id="freshClose">Back to station</button></div></dialog>
+<dialog id="haltQuiz" class="learningDialog" aria-labelledby="haltTitle"><p class="tag" id="haltStation"></p><h2 id="haltTitle">Platform check</h2><form id="haltForm"><fieldset><legend id="haltQuestion"></legend><div id="haltChoices"></div></fieldset><div class="actions"><button class="primary" id="haltCheck">Check answer</button><button id="haltContinue" type="button" hidden>Enter junction</button><button id="haltBack" type="button">Back</button></div></form><p class="notice" id="haltFeedback" role="status"></p></dialog>
+<dialog id="freshDispatch" class="learningDialog" aria-labelledby="freshTitle"><p class="tag">Dispatch challenge</p><h2 id="freshTitle">A new timetable</h2><p>Find the minimum. At the same minute, count arrivals before departures.</p><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="freshRows"></tbody></table><form id="freshForm"><label>Minimum platforms<select id="freshCount" required></select></label><label>Why is this the minimum?<select id="freshReason" required>
+<option value="">Choose a reason</option>
+<option value="total">Every train needs its own platform for the day.</option>
+<option value="reuse">Overlapping trains need separate platforms. Departures free platforms for reuse.</option>
+<option value="direction">Only trains approaching from the same direction need separate platforms.</option>
+</select></label><div class="advancedActions"><button class="primary" id="freshCheck">Check answer</button><button type="button" id="freshHint">Show hint</button></div></form><p id="freshFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="freshFinish" hidden>Finish challenge</button><button id="freshClose">Back to station</button></div></dialog>
 <dialog id="shareDialog" class="learningDialog"><h2>Share a dispatch challenge</h2><p>This link opens the practice timetable.</p><label>Challenge link<input id="shareUrl" readonly></label><div class="advancedActions"><button class="primary" id="copyDispatch">Copy link</button><form method="dialog"><button>Close</button></form></div><p id="shareFeedback" class="notice" role="status"></p></dialog>
 <dialog id="advancedInvite" aria-labelledby="advancedInviteTitle">
 <p class="tag">Incoming message · Mumbai CSMT</p><h2 id="advancedInviteTitle">Another journey awaits</h2>
@@ -275,6 +280,19 @@ function clock(){const d=new Date();get('wall').textContent=d.toLocaleDateString
 clock();setInterval(clock,1000);
 function schedule(rows){return rows.flatMap(([a,d],i)=>[{m:a,i,delta:1},{m:d,i,delta:-1}]).sort((a,b)=>a.m-b.m||b.delta-a.delta||a.i-b.i)}
 function minimum(rows){let current=0,high=0;for(const e of schedule(rows)){current+=e.delta;high=Math.max(high,current)}return high}
+const platformLimit=6;
+for(const id of ['answer','advancedCount','freshCount']){
+ get(id).replaceChildren(...Array.from({length:platformLimit+1},(_,count)=>{
+  const option=document.createElement('option');
+  option.value=count?String(count):'';
+  option.textContent=count?String(count):'Choose a count';
+  return option;
+ }));
+}
+function selectedCount(id){
+ const value=Number(get(id).value);
+ return Number.isInteger(value)&&value>=1&&value<=platformLimit?value:null;
+}
 function stop(){running=false;runGeneration++;clearTimeout(timer);get('play').textContent='Run timetable'}
 function refresh(){
  get('xp').textContent=(profile?.done.length||0)*100+' XP';
@@ -363,7 +381,8 @@ function readyForTimetable(){
  if(!profile)return false;
  if(profile.done.includes(level)||beginnerPrediction!==null)return true;
  const answer=get('answer');
- if(answer.value&&answer.validity.valid){beginnerPrediction=Number(answer.value);return true}
+ const count=selectedCount('answer');
+ if(count!==null){beginnerPrediction=count;return true}
  get('feedback').textContent='Enter your predicted platform count, then run or step through the timetable.';
  answer.focus();return false;
 }
@@ -371,12 +390,15 @@ get('play').onclick=()=>{if(running){stop();return}if(!readyForTimetable())retur
 get('step').onclick=()=>{stop();if(readyForTimetable())step()};get('replay').onclick=rewind;
 get('answerForm').onsubmit=e=>{
  e.preventDefault();if(!profile||profile.done.includes(level))return;
- const guess=Number(get('answer').value);if(beginnerPrediction===null)beginnerPrediction=guess;
+ const guess=selectedCount('answer');
+ if(guess===null)return;
+ if(beginnerPrediction===null)beginnerPrediction=guess;
  const correct=minimum(scenarios[level][2]),f=get('feedback');
  f.className='notice '+(guess===correct?'good':'bad');
  if(guess!==correct){f.textContent=guess<correct?'At least one moment needs more platforms. Sweep the events and check the peak.':'Look for departures that free a platform before the next arrival. Check the peak again.';return}
  profile.done.push(level);if(profile.done.length===5)profile.completedAt=new Date().toISOString();save();
  f.textContent='Correct. Peak occupancy is '+correct+' · +100 XP.';refresh();
+ if(!get('next').hidden)get('next').focus();
 };
 get('next').onclick=()=>level===4?openJourney(4,true):openJourney(level+1);
 let trip;
@@ -1242,6 +1264,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./learning.js"></script><script src="./advanced-v7.js"></script>
+</script><script src="./learning-v2.js"></script><script src="./advanced-v8.js"></script>
 </html>
 
