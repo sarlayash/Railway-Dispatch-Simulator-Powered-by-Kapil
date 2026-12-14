@@ -49,10 +49,16 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <p id="welcomeName"></p><p class="muted">Find the minimum number of platforms in each timetable. Clear a level to unlock the next one.</p>
 <div class="welcomeGrid" id="welcomeLevels"></div>
 </section>
-<section class="panel pad journey" id="journey" hidden aria-labelledby="journeyTitle">
+<style>
+.passengerBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:12px 0;padding:11px;background:#112633;border:1px solid #4a6674;border-radius:8px}.passengerBoard div{min-width:0;padding:3px 7px}.passengerBoard dt{font:700 12px monospace;color:#bed2d4}.passengerBoard dd{margin:4px 0 0;font-weight:800;color:#ffe0a5}.journeyWhy{color:#cbdadc;margin:4px 0 11px;font-size:14px}.journeyStage{min-height:1.4em;color:#e8c18b;margin:8px 0 0}
+</style><section class="panel pad journey" id="journey" hidden aria-labelledby="journeyTitle">
 <p class="tag">Passenger journey · Coach C1 · Seat 18A</p><h2 id="journeyTitle" tabindex="-1"></h2>
 <ol id="journeyRoute" class="stationRoute" aria-label="Journey stops"></ol>
-<canvas class="journeyScene" id="journeyScene" width="900" height="320" role="img" aria-label="Passenger boarding, sitting by a train window, and alighting"></canvas>
+<dl class="passengerBoard" aria-label="Passenger train information">
+<div><dt>TRAIN</dt><dd id="tripTrain"></dd></div><div><dt>STATION</dt><dd id="tripStation"></dd></div><div><dt>PLATFORM</dt><dd id="tripPlatform"></dd></div><div><dt>ARRIVAL</dt><dd id="tripArrival"></dd></div><div><dt>DEPARTURE</dt><dd id="tripDeparture"></dd></div>
+</dl><p class="journeyWhy" id="tripWhy"></p>
+<canvas class="journeyScene" id="journeyScene" width="900" height="320" role="img" aria-label="Passenger with luggage on the platform, in a sleeper coach, and at the destination"></canvas>
+<p class="journeyStage mono" id="tripStage" role="status"></p>
 <p class="journeyCaption" id="journeyCaption" role="status"></p>
 <div class="actions"><button class="primary" id="journeyAction"></button><button class="primary" id="finalCertificate" hidden>Download certificate</button></div>
 </section>
@@ -316,9 +322,33 @@ function bilingualText(target,hi,en){
  const second=document.createElement('span');second.lang='en';second.textContent=en;
  target.replaceChildren(first,second);
 }
+const passengerTrain='KR-801',passengerArrivals=[8,9,10,8,14];
+function passengerTimes(destination){
+ const arrival=passengerArrivals[destination],active=new Map();
+ for(const event of schedule(scenarios[destination][2])){
+  if(event.m>arrival||event.m===arrival&&event.delta<0)break;
+  if(event.delta===1){
+   let lane=0;while([...active.values()].includes(lane))lane++;
+   active.set(event.i,lane);
+  }else active.delete(event.i);
+ }
+ let lane=0;while([...active.values()].includes(lane))lane++;
+ return {lane,times:[arrival,arrival+6],terminal:destination===stops.length-1};
+}
+function showPassengerBoard(destination,service){
+ get('tripTrain').textContent=passengerTrain;
+ get('tripStation').textContent=stops[destination].name;
+ get('tripPlatform').textContent='Platform '+(service.lane+1);
+ get('tripArrival').textContent=hhmm(service.times[0]);
+ get('tripDeparture').textContent=service.terminal?'Terminates here':hhmm(service.times[1]);
+ const occupied=service.lane===1?'Platform 1 is occupied. ':'Platforms 1–'+service.lane+' are occupied. ';
+ get('tripWhy').textContent=(service.lane===0?'':occupied)+'Platform '+(service.lane+1)+' is the first free platform at arrival time.';
+}
 function openJourney(destination,final=false){
- stop();stopStationAudio();trip={destination,final,phase:final?'readyToAlight':'readyToBoard',started:performance.now()};
+ stop();stopStationAudio();trip={destination,final,phase:final?'readyToAlight':'readyToBoard',started:performance.now(),origin:Math.max(0,destination-1),originService:passengerTimes(Math.max(0,destination-1)),service:passengerTimes(destination),nextStopAnnounced:false};
  showView('journey');
+ const boardingStop=final?destination:trip.origin;
+ showPassengerBoard(boardingStop,final?trip.service:trip.originService);
  const stopName=stops[destination].name;
  get('journeyTitle').textContent=final?'Final stop · '+stopName:destination===0?'Board at '+stopName:'Travel to '+stopName;
  get('journeyRoute').replaceChildren(...stops.map(({city},i)=>{
@@ -337,20 +367,36 @@ function openJourney(destination,final=false){
 function beginJourney(){
  trip.phase=trip.final?'alighting':'onboard';trip.started=performance.now();
  get('journeyAction').disabled=true;
- playLocalAnnouncement(trip.final?5:trip.destination);
+ if(trip.final){playLocalAnnouncement(5);return}
+ if(trip.destination===0){
+  playStationAudio(passengerTrain,trip.service.lane,true,trip.service.times);playLocalAnnouncement(0);
+ }else {
+  const origin=trip.originService;showPassengerBoard(trip.origin,origin);
+  playStationAudio(passengerTrain,origin.lane,false,origin.times);
+  bilingualText(get('journeyCaption'),'गाड़ी प्लेटफॉर्म '+(origin.lane+1)+' से प्रस्थान कर रही है।',passengerTrain+' is departing '+stops[trip.origin].name+' from Platform '+(origin.lane+1)+'.');
+ }
 }
 function updateJourney(now){
  if(!trip||get('journey').hidden)return;
  const action=get('journeyAction'),elapsed=now-trip.started;
- if(trip.phase==='onboard'&&elapsed>=6800){
-  trip.phase='arrived';action.disabled=false;
+ const {destination,service}=trip;
+ if(trip.phase==='onboard'&&destination>0&&!trip.nextStopAnnounced&&elapsed>=4500){
+  trip.nextStopAnnounced=true;showPassengerBoard(destination,service);
+  const message=journeyMessages[destination];
+  bilingualText(get('journeyCaption'),message[0],message[1]+' Scheduled arrival '+hhmm(service.times[0])+' at Platform '+(service.lane+1)+'.');
+  playLocalAnnouncement(destination);
+ }
+ if(trip.phase==='onboard'&&elapsed>=(destination===0?5200:12200)){
+  trip.phase='arrived';action.disabled=false;showPassengerBoard(destination,service);
+  if(destination>0)playStationAudio(passengerTrain,service.lane,true,service.times);
+  bilingualText(get('journeyCaption'),'गाड़ी प्लेटफॉर्म '+(service.lane+1)+' पर पहुँच गई है।',passengerTrain+' is at Platform '+(service.lane+1)+' · '+stops[destination].name+'.');
   action.textContent='Enter '+stops[trip.destination].name;
   action.onclick=()=>load(trip.destination);
  }
- if(trip.phase==='alighting'&&elapsed>=2600){
+ if(trip.phase==='alighting'&&elapsed>=3200){
   trip.phase='complete';profile.alighted=true;save();
   get('journeyTitle').textContent='Journey complete · Mumbai CSMT';
-  bilingualText(get('journeyCaption'),'यात्रा पूरी हुई।',name+' has stepped onto the final platform. '+(profile.done.length*100)+' XP earned.');
+  bilingualText(get('journeyCaption'),'यात्रा पूरी हुई।',name+' stepped onto Platform '+(service.lane+1)+' with their luggage. '+(profile.done.length*100)+' XP earned.');
   action.hidden=true;get('finalCertificate').hidden=false;
  }
 }
@@ -737,7 +783,7 @@ function playLocalAnnouncement(index,alarm=false,onLanguage){
  announcementQueue=announcementQueue.then(async()=>{
   const pair=await clips;
   if(generation!==audioGeneration||!sound)return;
-  let start=audio.currentTime+(alarm?.68:.12);
+  let start=Math.max(announcementCursor,audio.currentTime+(alarm?.68:.12));
   for(const [i,clip] of pair.entries()){
    onLanguage?.(announcementLanguages[i],start,audio);
    if(!clip){start+=.8;continue}
@@ -745,6 +791,7 @@ function playLocalAnnouncement(index,alarm=false,onLanguage){
    player.buffer=clip.buffer;player.connect(bus);player.start(start,clip.offset,clip.duration);
    start+=clip.duration+.2;
   }
+  announcementCursor=start;
  }).catch(()=>undefined);
 }
 function playDemoEvents(now){
@@ -860,34 +907,83 @@ function passenger(x,y,seated,stride=0){
  }
  ride.stroke();ride.restore();
 }
+function rideCircle(x,y,r,color){
+ ride.fillStyle=color;ride.beginPath();ride.arc(x,y,r,0,Math.PI*2);ride.fill();
+}
+function luggage(x,y){
+ rideBox(x+8,y-11,11,3,'#b88854');rideBox(x+7,y-9,2,10,'#b88854');rideBox(x+18,y-9,2,10,'#b88854');
+ rideBox(x,y,27,32,'#864038');rideBox(x+2,y+2,23,28,'#bc6546');
+ rideBox(x+5,y+2,3,29,'#e6b370');rideBox(x+19,y+2,3,29,'#e6b370');
+ rideCircle(x+5,y+33,2,'#232a2d');rideCircle(x+22,y+33,2,'#232a2d');
+}
+const rollingWeather=[
+ {label:'Morning · Clear skies',sky:'#94c9d9',hills:'#648d6e',sun:'#ffec9f'},
+ {label:'Noon · Bright sun and passing clouds',sky:'#6ab1d7',hills:'#769759',sun:'#fff1b3',cloud:true},
+ {label:'Afternoon · Rain outside the window',sky:'#8295a0',hills:'#53746d',cloud:true,rain:true},
+ {label:'Night · Sleeping in berth 18A',sky:'#263756',hills:'#243b42',moon:true},
+ {label:'Dawn · Approaching the station',sky:'#dba29b',hills:'#688674',sun:'#ffd291',cloud:true}
+];
 function drawJourney(now){
  if(!trip||get('journey').hidden)return;
  updateJourney(now);
- const {phase,destination,started}=trip,elapsed=Math.max(0,now-started),stop=stops[destination];
- const inside=phase==='arrived'||phase==='readyToAlight'||(phase==='onboard'&&(destination>0||elapsed>2000));
- const moving=phase==='onboard', shift=moving&&!reduced?elapsed*.075:0;
- rideBox(0,0,900,320,inside?'#6d5143':stop.sky);
+ const {phase,destination,started}=trip,elapsed=Math.max(0,now-started),stop=stops[phase==='readyToBoard'?trip.origin:destination];
+ const moving=phase==='onboard',boarding=moving&&destination===0&&elapsed<2200;
+ const inside=phase==='arrived'||phase==='readyToAlight'||moving&&!boarding;
+ const stage=moving&&destination>0?Math.min(4,Math.floor(elapsed/2450)):0;
+ const weather=rollingWeather[stage],sleep=inside&&!!weather.moon;
+ const shift=moving&&!reduced?elapsed*.075:0;
+ const status=inside?(phase==='arrived'?'At platform · '+stop.name:phase==='readyToAlight'?'Final stop · Collect your luggage':weather.label)
+  :phase==='alighting'?'Alighting with luggage':phase==='complete'?'Journey complete':boarding?'Boarding with luggage':'Waiting at the platform with luggage';
+ if(get('tripStage').textContent!==status)get('tripStage').textContent=status;
+ rideBox(0,0,900,320,inside?(sleep?'#3b3e50':'#6d5143'):stop.sky);
  if(inside){
-  rideBox(48,28,804,183,'#26221c');rideBox(62,41,776,155,'#9cc1bd');
+  rideBox(48,28,804,183,'#26221c');
+  const glass=ride.createLinearGradient(0,38,0,197);glass.addColorStop(0,weather.sky);glass.addColorStop(1,weather.moon?'#3c506b':'#c7d5b7');
+  rideBox(62,41,776,155,glass);
   ride.save();ride.beginPath();ride.rect(62,41,776,155);ride.clip();
-  rideBox(62,122,776,74,'#668957');
-  for(let i=0;i<18;i++){
-   const x=((i*117-shift)%1050+1050)%1050-62,y=95+(i*17)%32;
-   rideBox(x,y,54,110,'#384f4b');rideBox(x+9,y+15,8,19,'#d4b87c');
+  if(weather.sun||weather.moon)rideCircle(706,weather===rollingWeather[1]?69:97,weather.moon?13:20,weather.sun||'#e8edf9');
+  if(weather.moon)for(let i=0;i<22;i++)rideCircle(80+(i*67)%728,50+(i*19)%65,1.15,'#edeeee');
+  if(weather.cloud)for(let i=0;i<6;i++){
+   const x=((i*151-shift*.22)%940+940)%940-25,y=67+(i*19)%24,col=weather.rain?'#606f7a':'#fff5dbb8';
+   rideCircle(x,y,21,col);rideCircle(x+24,y-5,26,col);rideCircle(x+52,y,19,col);
   }
-  ride.restore();rideBox(438,40,12,159,'#30261e');rideBox(0,250,900,70,'#504135');
-  rideBox(195,145,145,100,'#254f5b');rideBox(186,229,173,19,'#37707a');rideBox(198,245,14,33,'#2c3230');
-  passenger(278,227,true);rideLabel(name,375,277,'#ffdd9c',21);rideLabel('18A · WINDOW',185,300,'#ffdd9c',16);
+  rideBox(62,124,776,74,weather.hills);
+  for(let i=0;i<18;i++){
+   const x=((i*117-shift)%1050+1050)%1050-62,y=105+(i*17)%32;
+   rideBox(x,y,54,94,sleep?'#213039':'#45635b');rideBox(x+9,y+15,8,15,sleep?'#e8b469':'#d4b87c');
+  }
+  if(weather.rain){
+   ride.beginPath();ride.strokeStyle='#d8e6f0a0';ride.lineWidth=1.4;
+   for(let i=0;i<48;i++){
+    const x=70+(i*113)%770,y=34+(i*53+(reduced?0:elapsed*.31))%170;ride.moveTo(x,y);ride.lineTo(x-7,y+17);
+   }
+   ride.stroke();
+  }
+  ride.restore();
+  rideBox(438,40,12,159,'#30261e');rideBox(0,250,900,70,sleep?'#2c2e3a':'#504135');
+  if(sleep){
+   rideBox(176,213,442,33,'#284f60');rideBox(178,217,440,17,'#d7bda1');
+   rideBox(194,202,63,19,'#f4e0bc');rideCircle(231,207,14,'#dca37c');
+   rideBox(248,197,295,31,'#8a536f');rideBox(248,197,16,31,'#e29c81');
+   for(let x=287;x<530;x+=38)rideBox(x,202,1,24,'#c07c8f');
+   rideBox(195,246,11,21,'#222b30');rideBox(592,246,11,21,'#222b30');
+   rideLabel('18A · LOWER BERTH',186,300,'#ffdd9c',16);luggage(556,247);
+  }else{
+   rideBox(195,145,145,100,'#254f5b');rideBox(186,229,173,19,'#37707a');rideBox(198,245,14,33,'#2c3230');
+   passenger(278,227,true);luggage(213,251);rideLabel('18A · WINDOW',185,300,'#ffdd9c',16);
+  }
+  rideLabel(name,665,278,'#ffdd9c',19);
  }else{
   rideBox(0,203,900,117,'#62695f');rideBox(0,213,900,5,'#e6bc6b');
   rideBox(0,112,900,89,'#a84b3f');rideBox(0,171,900,9,'#f0c07d');
   for(let x=36;x<900;x+=125)rideBox(x,127,73,31,'#283d45');
   rideBox(571,115,68,91,'#162b2d');rideBox(571,201,68,7,'#e6bc6b');
   rideBox(24,31,290,33,'#203431');rideLabel(stop.name.toUpperCase(),37,54,'#f3d5a1',17);
-  const progress=reduced?1:Math.min(1,elapsed/1850);
-  const x=phase==='alighting'||phase==='complete'?605-progress*270:phase==='onboard'?335+progress*270:335;
-  passenger(x,242,false,phase==='onboard'||phase==='alighting'?Math.sin(elapsed/48)*4:0);
-  rideLabel(name,Math.max(20,x-42),277,'#ffdd9c',18);
+  rideLabel('PLATFORM '+((phase==='readyToBoard'?trip.originService:trip.service).lane+1),666,54,'#ffdd9c',18);
+  const progress=reduced?1:Math.min(1,elapsed/2200);
+  const x=phase==='alighting'||phase==='complete'?605-progress*270:boarding?335+progress*270:335;
+  passenger(x,242,false,!reduced&&(boarding||phase==='alighting')?Math.sin(elapsed/48)*4:0);
+  luggage(x+22,214);rideLabel(name,Math.max(20,x-42),289,'#ffdd9c',18);
  }
 }
 function drawPlatformActivity(now,arriving){
