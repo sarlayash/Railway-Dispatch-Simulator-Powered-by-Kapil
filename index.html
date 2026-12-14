@@ -59,7 +59,7 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <section class="panel pad advanced" id="advancedPanel" hidden aria-labelledby="advancedTitle">
 <div class="advancedHead"><div><p class="tag">Rail Command India · Advanced Track</p><h2 id="advancedTitle" tabindex="-1"></h2><ol class="stationRoute advancedRoute" id="advancedRoute" aria-label="Advanced journey stops"></ol></div><strong class="xp mono" id="advancedXP"></strong></div>
 <div class="advancedNav" id="advancedNav" aria-label="Advanced missions"></div>
-<div class="advancedActions" style="margin:0 0 14px"><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button></div>
+<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button></div>
 <p id="advancedClassNote" class="notice" hidden>Ask the room to vote before committing a prediction. Reveal the event trace when you are ready to discuss.</p>
 <div class="advancedGrid">
  <div>
@@ -114,7 +114,7 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <div class="layout" id="stationLayout">
 <section aria-label="Station simulator">
 <div class="panel">
-<div class="stationMast"><span>STATION VIEW</span><span>TRACKS 01–06</span></div><div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
+<div class="stationMast"><span>STATION VIEW</span><button id="stationView" aria-pressed="true">3D view</button></div><div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
 <span id="beginnerBoardAnchor" hidden></span><section class="announcementBoard" id="announcementBoard" aria-labelledby="announcementTitle">
 <span class="tag" id="announcementTitle">Platform announcements</span>
 <div class="ledDisplay" aria-hidden="true">
@@ -172,6 +172,7 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <p class="notice testResult" id="testResult" role="status"></p>
 </dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
+<script src="./rail-3d.js"></script>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
 <script src="./announcements/bilingual-hi-departure.js"></script>
@@ -758,11 +759,31 @@ function playDemoEvents(now){
   if(previous<departure&&departure<=now)playStationAudio(train.id,train.lane,false,times);
  }
 }
+const cinematicEnd=5.15;
+let use3D=true;
+try{use3D=localStorage.getItem('rail-command-view')!=='2d'}catch{}
+function updateViewButtons(){
+ for(const id of ['stationView','advancedStationView']){
+  const button=get(id);button.textContent=use3D?'3D view':'2D view';
+  button.setAttribute('aria-pressed',String(use3D));
+ }
+}
+for(const id of ['stationView','advancedStationView'])get(id).onclick=()=>{
+ use3D=!use3D;updateViewButtons();
+ try{localStorage.setItem('rail-command-view',use3D?'3d':'2d')}catch{}
+};
+updateViewButtons();
+function stationIn3D(trains,occupied){
+ window.rail3D.draw(c,{
+  code:activeJunction.code,title:activeJunction.name,trains,
+  occupied:[...occupied],night:conditions.night
+ });
+}
 const openingFrame=document.createElement('canvas');
 openingFrame.width=c.width;openingFrame.height=c.height;
 const openingPixels=openingFrame.getContext('2d');
 function drawOpeningCamera(elapsed,engine){
- const hold=2.45,end=5.15;
+ const hold=2.45,end=cinematicEnd;
  if(reduced||elapsed>=end)return;
  const t=Math.max(0,(elapsed-hold)/(end-hold));
  const pullback=t*t*(3-2*t),zoom=1+1.95*(1-pullback);
@@ -793,6 +814,10 @@ function demoFrame(now){
  });
  const stopped=state.filter(train=>train.status==='At platform');
  const occupied=new Set(stopped.map(train=>train.lane));
+ const visibleTrains=state.filter(item=>item.status==='At platform'||(!reduced&&(item.status==='Approaching'||item.status==='Departing')));
+ if(use3D&&(elapsed>=cinematicEnd||reduced)){
+  stationIn3D(visibleTrains.map(item=>({i:item.color,x:item.x,lane:item.lane,dir:item.direction,id:item.id})),occupied);
+ }else{
  drawPlatformActivity(now,new Set(state.filter(item=>item.status==='Approaching').map(item=>item.lane)));
  for(let lane=0;lane<6;lane++){
   const y=161+52*lane,color=occupied.has(lane)?'#f08058':'#60d8a0';
@@ -806,6 +831,7 @@ function demoFrame(now){
   }
  }
  drawOpeningCamera(elapsed,state[0]);
+ }
  const tick=minute+state.map(item=>item.status).join('|');
  if(tick===demoTick)return;
  demoTick=tick;
@@ -901,6 +927,13 @@ function draw(now){
  updateAnnouncementBoard(now);ctx.drawImage(background,0,0);
  if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
  if(get('stationLayout').hidden){drawJourney(now);requestAnimationFrame(draw);return}
+ if(use3D){
+  const trains=[...held].filter(([i])=>!motions.some(m=>m.i===i)).map(([i,lane])=>({i,lane,x:341,dir:trainDirection(i),id:trainId(i)}));
+  for(const m of motions)trains.push({i:m.i,lane:m.lane,x:movementX(m,now),dir:m.direction,id:trainId(m.i)});
+  stationIn3D(trains,held.values());
+  motions=motions.filter(m=>!reduced&&now-m.start<1050);
+  requestAnimationFrame(draw);return;
+ }
  for(let lane=0;lane<6;lane++){
   const y=161+52*lane;const inUse=[...held.values()].includes(lane);
   circle(34,y-9,3,inUse?'#f08058':'#60d8a0');circle(924,y-9,3,inUse?'#f08058':'#60d8a0');
@@ -972,7 +1005,8 @@ function glow(x,y,r,inner,outer){
 }
 function atmosphere(now){
  const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;f.clearRect(0,0,960,480);
- if(conditions.night){
+ const viewing3D=use3D&&(profile||reduced||demoStart!==null&&now-demoStart>=cinematicEnd*1000);
+ if(conditions.night&&!viewing3D){
   f.fillStyle='#101632bd';f.fillRect(0,0,960,480);
   f.fillStyle='#c3d9f0';for(let i=0;i<32;i++)f.fillRect((i*73+19)%940,(i*13)%54,1+i%2,1+i%2);
   glow(776,48,42,'#d2e4ff80','#add9ff00');
@@ -1033,5 +1067,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./advanced-v4.js"></script>
+</script><script src="./advanced-v5.js"></script>
 </html>
