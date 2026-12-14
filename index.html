@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rail Command India | Railway Dispatch Simulator</title><meta name="apple-mobile-web-app-title" content="Rail Command India"><meta name="theme-color" content="#23292a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rail Command India | Railway Dispatch Simulator</title><meta name="apple-mobile-web-app-title" content="Rail Command India"><meta name="theme-color" content="#23292a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./station-fonts.css"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101718;color:#eee9d9;font:16px system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px);border-bottom:1px solid #314041}footer{border-top:1px solid #314041;border-bottom:0;color:#a7b7af;margin-top:26px}main{max-width:1500px;margin:auto;padding:24px clamp(16px,4vw,64px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,66px);line-height:1;letter-spacing:-.055em}h2{font-size:21px}small,.muted{color:#a7b7af}.mono,.tag,button,time,th{font-family:ui-monospace,Consolas,monospace}.tag{color:#efb65c;letter-spacing:.12em;font-size:13px;text-transform:uppercase}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:#efb65c}.clock{text-align:right;color:#efb65c}.toolbar,.actions,.levels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:18px}.panel{background:#192426;border:1px solid #374647;border-radius:12px;overflow:hidden}.pad{padding:18px}.scene{position:relative;background:#233638}.scene canvas{width:100%;display:block;aspect-ratio:960/480}.sceneLabel{position:absolute;top:14px;left:14px;background:#111b1be8;border:1px solid #46605a;border-radius:6px;padding:8px 10px}.sceneLabel b{display:block;color:#fae6b9}.sim{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;align-items:center}.sim strong{font-size:22px;color:#efb65c}.levels button{flex:1;min-width:44px}.levels .current{border-color:#efb65c;color:#efb65c}.levels .done{background:#294639}.levels{margin-top:13px}.titleRow{display:flex;justify-content:space-between;align-items:end;gap:12px}.xp{font-size:20px;color:#efb65c;white-space:nowrap}.caption{margin:0;color:#a7b7af}.sheet{width:100%;border-collapse:collapse;margin:4px 0 14px}.sheet th,.sheet td{text-align:left;padding:7px 4px;border-bottom:1px solid #394748;font-variant-numeric:tabular-nums}.sheet th{font-size:13px;color:#a7b7af}.sheet tr.active td{color:#a5efd3}.sheet td:last-child,.sheet th:last-child{text-align:right}.controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.controls label{flex:1;min-width:105px}label{display:block;color:#c5cec2;font-size:14px}input{width:100%;margin-top:5px;background:#101819;color:#f6eedb;border:1px solid #50605e;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer;padding:10px 12px;color:#e9eee4;background:#293639;border:1px solid #526463;border-radius:6px;font-weight:700;font-size:13px}button:hover:not(:disabled){filter:brightness(1.23)}button:disabled{opacity:.42;cursor:default}.primary{background:#efb65c;border-color:#efb65c;color:#1b2422}.notice{margin:12px 0 0;line-height:1.45;color:#d7dfd3}.good{color:#a5efd3}.bad{color:#ffc095}details{margin-top:16px;color:#c0cdc4}summary{cursor:pointer}details p{margin:8px 0 0}dialog{width:min(460px,calc(100% - 32px));background:#1d292a;border:1px solid #677a71;color:#f4ead4;padding:26px;border-radius:14px}dialog::backdrop{background:#0a1012c9;backdrop-filter:blur(4px)}#ticket{border:1px dashed #b1833b;background:#f1d59c;color:#28281f;padding:16px;margin:15px 0;border-radius:5px}#ticket b{font-size:25px;overflow-wrap:anywhere}#gateForm button{margin-top:14px}[hidden]{display:none!important}@media(max-width:880px){.layout{grid-template-columns:1fr}.titleRow{align-items:start}.clock{font-size:13px}}@media(max-width:420px){header{align-items:start}.sim{flex-wrap:wrap}footer{flex-wrap:wrap}}
 </style><style>
@@ -86,6 +86,7 @@ dialog::backdrop{background:#242a2a9c;backdrop-filter:blur(2px)}
 .ledDisplay{background:radial-gradient(circle,#6a4c29 .65px,transparent 1px) 0 0/4px 4px,#211d16;border-color:#7e6b4b}.ledTrack,.ledTimes{color:#ffd481}.ledLanguage{background:#594329;color:#ffdf9d}
 footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 @media(max-width:650px){.titleRow{padding:17px 14px}.titleRow h1{font-size:clamp(35px,9vw,57px)}}
+.stationLanguages{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;margin:0;padding:7px 12px;background:#ede3bf;border-block:1px solid #ad9a63;color:#282e2b;font-weight:700;font-size:14px;line-height:1.4}.stationLanguages:empty{display:none}.stationLanguages span{overflow-wrap:anywhere}
 </style>
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
 <main>
@@ -116,7 +117,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <div class="advancedGrid">
  <div>
   <canvas id="advancedYard" class="advancedYard" width="960" height="350" role="img" aria-label="Advanced junction and platform signals"></canvas>
-  <div id="advancedBoardSlot"></div>
+  <p class="stationLanguages" id="advancedLanguages" aria-label="Station names in Hindi, the local language and English"></p><div id="advancedBoardSlot"></div>
   <p class="notice mono advancedSummary" id="advancedStatus" role="status"></p>
   <div class="advancedTrace" id="advancedEvidence" hidden>
    <b id="advancedCounters"></b>
@@ -167,7 +168,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <section aria-label="Station simulator">
 <div class="panel">
 <div class="stationMast"><span>STATION VIEW</span><button id="stationView" aria-pressed="true">3D view</button></div><div class="scene"><canvas id="yard" width="960" height="480" role="img" aria-label="Animated railway tracks, platforms, and trains"></canvas><canvas class="weatherFx" id="weatherCanvas" width="960" height="480" aria-hidden="true"></canvas><span class="stationBadge mono" id="stationBadge">NDLS · NEW DELHI</span><div class="sceneLabel"><span class="tag">Station clock</span><b class="mono" id="simTime">08:54</b></div></div>
-<span id="beginnerBoardAnchor" hidden></span><section class="announcementBoard" id="announcementBoard" aria-labelledby="announcementTitle">
+<p class="stationLanguages" id="stationLanguages" aria-label="Station names in Hindi, the local language and English"></p><span id="beginnerBoardAnchor" hidden></span><section class="announcementBoard" id="announcementBoard" aria-labelledby="announcementTitle">
 <span class="tag" id="announcementTitle">Platform announcements</span>
 <div class="ledDisplay" aria-hidden="true">
 <span class="ledLanguage mono" id="ledLanguage">NDLS</span>
@@ -228,7 +229,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <p class="notice testResult" id="testResult" role="status"></p>
 </dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
-<script src="./rail-3d-v2.js"></script>
+<script src="./rail-3d-v3.js"></script>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
 <script src="./announcements/bilingual-hi-departure.js"></script>
