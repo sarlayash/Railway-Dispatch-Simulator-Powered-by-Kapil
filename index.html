@@ -33,7 +33,7 @@
 @media(max-width:520px){.demoSchedule td,.demoSchedule th{padding-inline:2px}.demoSchedule td{font-size:14px}}
 .advanced{margin-top:20px}.advancedHead,.advancedActions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.advancedHead{justify-content:space-between;margin-bottom:12px}
 .advancedRoute [aria-current=step]{animation:advanced-stop .65s ease-out}@keyframes advanced-stop{from{opacity:.35;transform:translateX(-10px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.advancedRoute [aria-current=step]{animation:none}}
-.advancedHead h2{font-size:clamp(24px,4vw,38px);line-height:1.05}.advancedNav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.advancedNav [aria-current=step]{border-color:#efb65c;color:#ffd58d}.advancedGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:15px}.advancedYard{display:block;width:100%;height:auto;background:#243e40;border-radius:7px}.advancedTrace{margin:12px 0;padding:12px;background:#112321;border:1px solid #425853;border-radius:7px}.advancedStrip{display:flex;gap:6px;flex-wrap:wrap;padding:0;list-style:none}.advancedStrip li{padding:5px 6px;border:1px solid #586761;border-radius:4px;color:#b7c9bf;font:12px monospace}.advancedStrip li.active{background:#584326;color:#fff0bc;border-color:#e9b970}.advancedStrip li.peak{border-color:#91d7b4;color:#b4f0d3}.advancedActions{margin-top:10px}.advancedSummary{font-variant-numeric:tabular-nums}.advancedForm{display:grid;gap:8px}.advancedForm>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.advancedForm select{width:100%;display:block;background:#253230;color:#f6edda;border:1px solid #708078;border-radius:5px;padding:9px;font:inherit;margin-top:5px}.advancedTrackPicks{display:flex;flex-wrap:wrap;gap:7px}.advancedTrackPicks .occupied{border-color:#c88e74}.advancedIssue{color:#ffbca3}.advancedProjection{font-size:1.15rem}.advancedProjection button{font-size:1rem;padding:11px 13px}.advancedProjection .advancedGrid{grid-template-columns:minmax(0,1fr)}.advancedProjection .advancedStrip li{font-size:14px}.advancedProjection .advancedForm{max-width:720px}.advanced .announcementBoard{margin-top:6px;border-radius:6px}.advancedTable{overflow-x:auto}
+.advancedHead h2{font-size:clamp(24px,4vw,38px);line-height:1.05}.advancedNav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.advancedNav [aria-current=step]{border-color:#efb65c;color:#ffd58d}.advancedGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:15px}.advancedYard{display:block;width:100%;height:auto;background:#243e40;border-radius:7px}.advancedTrace{margin:12px 0;padding:12px;background:#112321;border:1px solid #425853;border-radius:7px}.advancedStrip{display:flex;gap:6px;flex-wrap:wrap;padding:0;list-style:none}.advancedStrip li{padding:5px 6px;border:1px solid #586761;border-radius:4px;color:#b7c9bf;font:12px monospace}.advancedStrip li.active{background:#584326;color:#fff0bc;border-color:#e9b970}.advancedStrip li.peak{border-color:#91d7b4;color:#b4f0d3}.advancedActions{margin-top:10px}.advancedActions button[data-weather][aria-pressed=true]{border-color:#b37738;font-weight:800}.advancedSummary{font-variant-numeric:tabular-nums}.advancedForm{display:grid;gap:8px}.advancedForm>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.advancedForm select{width:100%;display:block;background:#253230;color:#f6edda;border:1px solid #708078;border-radius:5px;padding:9px;font:inherit;margin-top:5px}.advancedTrackPicks{display:flex;flex-wrap:wrap;gap:7px}.advancedTrackPicks .occupied{border-color:#c88e74}.advancedIssue{color:#ffbca3}.advancedProjection{font-size:1.15rem}.advancedProjection button{font-size:1rem;padding:11px 13px}.advancedProjection .advancedGrid{grid-template-columns:minmax(0,1fr)}.advancedProjection .advancedStrip li{font-size:14px}.advancedProjection .advancedForm{max-width:720px}.advanced .announcementBoard{margin-top:6px;border-radius:6px}.advancedTable{overflow-x:auto}
 @media(max-width:870px){.advancedGrid{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){.advancedForm>div{grid-template-columns:minmax(0,1fr)}}
 .timingHint{margin:10px 0 14px;padding:9px 12px;border:1px solid #596c60;border-radius:6px;background:#142422}
 .timingHint summary{font-weight:700;color:#f5cf8b}.timingHint dl{display:grid;gap:7px;margin:10px 0}.timingHint dl>div{display:grid;grid-template-columns:3.5rem minmax(0,1fr);align-items:start;gap:8px}.timingHint dt{font-weight:800;color:#f5cf8b}.timingHint dd{margin:0}.timingHint p{margin:7px 0 2px}
@@ -112,7 +112,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <section class="panel pad advanced" id="advancedPanel" hidden aria-labelledby="advancedTitle">
 <div class="advancedHead"><div><p class="tag">Rail Command India · Advanced Track</p><h2 id="advancedTitle" tabindex="-1"></h2><ol class="stationRoute advancedRoute" id="advancedRoute" aria-label="Advanced journey stops"></ol></div><strong class="xp mono" id="advancedXP"></strong></div>
 <div class="advancedNav" id="advancedNav" aria-label="Advanced missions"></div>
-<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button><button id="advancedFinalCheck" hidden>Take final challenge</button><button id="shareDispatch" hidden>Share a dispatch challenge</button></div>
+<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button><button id="advancedFinalCheck" hidden>Take final challenge</button><button id="shareDispatch" hidden>Share a dispatch challenge</button></div>
 <p id="advancedClassNote" class="notice" hidden>Ask the room to vote before committing a prediction. Reveal the event trace when you are ready to discuss.</p>
 <div class="advancedGrid">
  <div>
@@ -229,7 +229,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <p class="notice testResult" id="testResult" role="status"></p>
 </dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
-<script src="./rail-3d-v3.js"></script>
+<script src="./rail-3d-v4.js"></script>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
 <script src="./announcements/bilingual-hi-departure.js"></script>
@@ -596,14 +596,15 @@ function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach((
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function label(s,x,y,color,size=13){ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.fillText(s,x,y)}
 const background=document.createElement('canvas');background.width=960;background.height=480;
-function station(stop){
+let backgroundNight=false;
+function station(stop,night=false){
  const {cladding,sign,lights,terrace}=stationArchitecture[stop.code];
- const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#c6c7b2');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
- circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#687972');
- poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#526560');
- for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],i%2?'#324e43':'#3a584b')}
+ window.rail3D.sky(ctx,960,155,night);
+ poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],night?'#2c4054':'#687972');
+ poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],night?'#223444':'#526560');
+ for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],night?'#213339':i%2?'#324e43':'#3a584b')}
  box(0,133,960,347,'#555951');box(0,127,960,8,'#333e36');
- box(305,81,350,50,cladding);poly([[282,83],[316,57],[644,57],[678,83]],stop.roof);line(282,83,678,83,'#e6b16b',3);
+ box(305,81,350,50,night?'#5c5660':cladding);poly([[282,83],[316,57],[644,57],[678,83]],stop.roof);line(282,83,678,83,'#e6b16b',3);
  box(348,88,263,29,sign);ctx.save();ctx.textAlign='center';label(stop.name.toUpperCase(),480,108,'#f0d8a6',17);ctx.restore();
  if(terrace===1){box(355,59,250,6,'#d6d1ac');for(let x=370;x<604;x+=23)line(x,63,x+17,77,'#969477',1)}
  if(terrace===2){box(464,38,32,45,cladding);poly([[459,40],[480,20],[501,40]],stop.roof);circle(480,55,8,'#efe1bd');line(480,55,480,49,'#543c32',2)}
@@ -632,9 +633,18 @@ function station(stop){
   }
   for(const x of [32,922]){box(x,y-7,4,27,'#7d8780');box(x-4,y-15,12,18,'#1c2927')}
  }
+ if(night){
+  box(0,133,960,347,'#0b173f86');
+  for(let lane=0;lane<6;lane++){
+   const y=161+lane*52;
+   for(const x of [107,300,662,852])window.rail3D.platformLight(ctx,x,y+29,61,17,8);
+  }
+ }
+ backgroundNight=night;
+ background.getContext('2d').drawImage(c,0,0);
 }
 function setJunction(i){
- const stop=stops[i];activeJunction=stop;station(stop);background.getContext('2d').drawImage(c,0,0);
+ const stop=stops[i];activeJunction=stop;station(stop,conditions.night);
  get('stationBadge').textContent=stop.code+' · '+stop.city.toUpperCase();
 }
 function movementX(m,now){
@@ -643,7 +653,7 @@ function movementX(m,now){
  return m.arrival?edge+(341-edge)*(1-(1-t)**3):341+(edge-341)*t*t;
 }
 const rollingStock=['#a93235','#246581','#c17937','#514889','#97385e','#327a65','#414c8b','#9d6138','#3c7284'];
-function rollingCar(p,x,y,w,paint,engine){
+function rollingCar(p,x,y,w,paint,engine,night){
  const fill=(a,b,c,d,color)=>{p.fillStyle=color;p.fillRect(a,b,c,d)};
  const path=(points,color)=>{
   p.fillStyle=color;p.beginPath();for(const [i,[a,b]] of points.entries())i?p.lineTo(a,b):p.moveTo(a,b);p.closePath();p.fill();
@@ -662,21 +672,33 @@ function rollingCar(p,x,y,w,paint,engine){
   fill(x+w-5,y+13,4,3,'#fcf4cd');fill(x+w-10,y+20,8,2,'#f6e2b9');
  }else{
   for(let dx=9;dx<w-18;dx+=14){
-   fill(x+dx,y+7,10,7,'#152d38');fill(x+dx+1,y+8,7,2,'#badad8ad');
+   if(night)window.rail3D.glow(p,x+dx+5,y+11,11,8,'#ffc975a9');
+   fill(x+dx,y+7,10,7,night?'#ffe3a3':'#152d38');
+   fill(x+dx+1,y+8,7,2,night?'#fff6dc':'#badad8ad');
   }
   fill(x+w-12,y+5,7,12,'#17273599');fill(x+w-11,y+6,4,4,'#87aeb6');
  }
 }
-function renderRollingStock(p,i,x,y,direction,id,count=3){
+function renderRollingStock(p,i,x,y,direction,id,count=3,night=conditions.night){
  const stride=108,w=102,span=(count-1)*stride+w;
  p.save();
  if(direction<0){p.translate(2*x+span,0);p.scale(-1,1)}
+ const nose=x+span,yLight=y+14;
+ const beam=p.createLinearGradient(nose,yLight,nose+(night?146:85),yLight);
+ beam.addColorStop(0,night?'#fff2c6cb':'#fff3c570');
+ beam.addColorStop(.45,night?'#ffe1a055':'#ffe1a025');
+ beam.addColorStop(1,'transparent');
+ p.beginPath();p.moveTo(nose-2,yLight-2);p.lineTo(nose+(night?146:85),yLight-14);
+ p.lineTo(nose+(night?146:85),yLight+15);p.lineTo(nose-2,yLight+3);p.closePath();
+ p.fillStyle=beam;p.fill();
  p.fillStyle='#10192091';p.fillRect(x+2,y+25,span-4,5);
  for(let n=0;n<count;n++){
   const left=x+n*stride;
-  rollingCar(p,left,y,w,rollingStock[(i+rollingStock.length)%rollingStock.length],n===count-1);
+  rollingCar(p,left,y,w,rollingStock[(i+rollingStock.length)%rollingStock.length],n===count-1,night);
   if(n<count-1){p.fillStyle='#181c22';p.fillRect(left+w,y+18,6,5)}
  }
+ window.rail3D.glow(p,nose-3,yLight,night?23:11,night?14:7,night?'#fff2cae7':'#fff2c9ac');
+ p.fillStyle='#fffff1';p.fillRect(nose-6,yLight-1.5,5,3);
  p.restore();
  p.fillStyle='#fff1bf';p.font='bold 8px monospace';
  if(id==='NDLS 01'){
@@ -895,10 +917,10 @@ for(const id of ['stationView','advancedStationView'])get(id).onclick=()=>{
  try{localStorage.setItem('rail-command-view',use3D?'3d':'2d')}catch{}
 };
 updateViewButtons();
-function stationIn3D(trains,occupied){
+function stationIn3D(trains,occupied,now){
  window.rail3D.draw(c,{
   code:activeJunction.code,title:activeJunction.name,trains,
-  occupied:[...occupied],night:conditions.night
+  occupied:[...occupied],night:conditions.night,now,storm:conditions.rain||conditions.clouds,still:reduced
  });
 }
 const openingFrame=document.createElement('canvas');
@@ -938,7 +960,7 @@ function demoFrame(now){
  const occupied=new Set(stopped.map(train=>train.lane));
  const visibleTrains=state.filter(item=>item.status==='At platform'||(!reduced&&(item.status==='Approaching'||item.status==='Departing')));
  if(use3D&&(elapsed>=cinematicEnd||reduced)){
-  stationIn3D(visibleTrains.map(item=>({i:item.color,x:item.x,lane:item.lane,dir:item.direction,id:item.id})),occupied);
+  stationIn3D(visibleTrains.map(item=>({i:item.color,x:item.x,lane:item.lane,dir:item.direction,id:item.id})),occupied,now);
  }else{
  drawPlatformActivity(now,new Set(state.filter(item=>item.status==='Approaching').map(item=>item.lane)));
  for(let lane=0;lane<6;lane++){
@@ -947,7 +969,6 @@ function demoFrame(now){
  }
  for(const item of state){
   if(!['Expected','Departed'].includes(item.status)&&(!reduced||item.status==='At platform')){
-   if(item.status!=='At platform')drawApproachBeam(item.x,item.lane,item.direction);
    train(item.color,item.lane,item.x,item.direction,item.id);
    if(item.status==='Approaching')drawBrakeDust(item.x,item.lane,item.direction,(t-item.start)/2.7);
   }
@@ -1079,11 +1100,6 @@ function drawPlatformActivity(now,arriving){
   }
  }
 }
-function drawApproachBeam(x,lane,direction){
- const front=x+(direction>0?316:0),y=161+lane*52+1;
- poly([[front,y],[front+direction*74,y-8],[front+direction*74,y+5]],'#ffe09b24');
- poly([[front,y],[front+direction*47,y-4],[front+direction*47,y+3]],'#ffeac638');
-}
 function drawBrakeDust(x,lane,direction,t){
  if(reduced||t<.32||t>.96)return;
  const trail=x+(direction>0?33:283),y=161+lane*52+10;
@@ -1096,13 +1112,16 @@ function drawBrakeDust(x,lane,direction,t){
 }
 function draw(now){
  if(get('quickDialog').open){requestAnimationFrame(draw);return}
- updateAnnouncementBoard(now);ctx.drawImage(background,0,0);
+ updateAnnouncementBoard(now);
+ if(backgroundNight!==conditions.night)station(activeJunction,conditions.night);
+ ctx.drawImage(background,0,0);
+ window.rail3D.birds(ctx,960,130,now,conditions.night,conditions.rain||conditions.clouds,reduced);
  if(!profile){demoFrame(now);requestAnimationFrame(draw);return}
  if(get('stationLayout').hidden){drawJourney(now);requestAnimationFrame(draw);return}
  if(use3D){
   const trains=[...held].filter(([i])=>!motions.some(m=>m.i===i)).map(([i,lane])=>({i,lane,x:341,dir:trainDirection(i),id:trainId(i)}));
   for(const m of motions)trains.push({i:m.i,lane:m.lane,x:movementX(m,now),dir:m.direction,id:trainId(m.i)});
-  stationIn3D(trains,held.values());
+  stationIn3D(trains,held.values(),now);
   motions=motions.filter(m=>!reduced&&now-m.start<1050);
   requestAnimationFrame(draw);return;
  }
@@ -1114,16 +1133,16 @@ function draw(now){
  for(const [i,lane] of held)if(!motions.some(m=>m.i===i))train(i,lane,341,trainDirection(i));
  for(const m of motions){
   const x=movementX(m,now),phase=Math.max(0,Math.min(1,(now-m.start)/1050));
-  drawApproachBeam(x,m.lane,m.direction);train(m.i,m.lane,x,m.direction);
+  train(m.i,m.lane,x,m.direction);
   if(m.arrival)drawBrakeDust(x,m.lane,m.direction,phase);
  }
  motions=motions.filter(m=>!reduced&&now-m.start<1050);
  requestAnimationFrame(draw);
 }
+const conditions={night:false,rain:false,clouds:false,lightning:false,thunder:false};
 showIntro();requestAnimationFrame(draw);
 </script><script>
 const fx=get('weatherCanvas'), f=fx.getContext('2d');
-const conditions={night:false,rain:false,clouds:false,lightning:false,thunder:false};
 const drops=Array.from({length:105},()=>({x:Math.random()*1040,y:Math.random()*480,s:180+Math.random()*340}));
 let lastFrame=0,nextStrike=Infinity,nextThunder=Infinity,flashAt=-Infinity;
 function rumble(){
@@ -1164,33 +1183,17 @@ function setWeather(k){
    if(conditions.thunder&&!sound)get('sound').onclick();
   }
  }
- for(const b of get('weather').querySelectorAll('button')){
+ for(const b of document.querySelectorAll('button[data-weather]')){
   const w=b.dataset.weather,enabled=w==='day'?!conditions.night:w==='sun'?Object.values(conditions).every(v=>!v):conditions[w];
   b.setAttribute('aria-pressed',String(enabled));
  }
  rainAudio();
 }
-get('weather').addEventListener('click',e=>{const key=e.target.dataset.weather;if(key)setWeather(key)});
-function glow(x,y,r,inner,outer){
- const g=f.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,inner);g.addColorStop(1,outer);
- f.fillStyle=g;f.fillRect(x-r,y-r,r*2,r*2);
+for(const control of document.querySelectorAll('button[data-weather]')){
+ control.addEventListener('click',()=>setWeather(control.dataset.weather));
 }
 function atmosphere(now){
  const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;f.clearRect(0,0,960,480);
- const viewing3D=use3D&&(profile||reduced||demoStart!==null&&now-demoStart>=cinematicEnd*1000);
- if(conditions.night&&!viewing3D){
-  f.fillStyle='#101632bd';f.fillRect(0,0,960,480);
-  f.fillStyle='#c3d9f0';for(let i=0;i<32;i++)f.fillRect((i*73+19)%940,(i*13)%54,1+i%2,1+i%2);
-  glow(776,48,42,'#d2e4ff80','#add9ff00');
-  for(const x of [174,781])for(let i=0;i<6;i++){
-   const y=192+i*52;glow(x,y,32,stationArchitecture[activeJunction.code].lights+'60','#ffbd5b00');
-   f.fillStyle='#ffe3ac';f.fillRect(x-5,y-7,10,2);
-  }
-  for(const [i,lane] of held){
-   const motion=motions.find(m=>m.i===i),x=motion?movementX(motion,now):341;
-   glow(x+(trainDirection(i)>0?318:0),168+lane*52,32,'#fff5b97f','#fff5b900');
-  }
- }
  if(conditions.clouds||conditions.rain){
   for(let i=0;i<9;i++){
    const x=(i*146+(reduced?0:now*.014))%1120-80,y=25+(i*17)%51;
@@ -1239,5 +1242,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./learning.js"></script><script src="./advanced-v6.js"></script>
+</script><script src="./learning.js"></script><script src="./advanced-v7.js"></script>
 </html>
+
