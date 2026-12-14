@@ -216,7 +216,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <option value="reuse">Overlapping trains need separate platforms. Departures free platforms for reuse.</option>
 <option value="direction">Only trains approaching from the same direction need separate platforms.</option>
 </select></label><div class="advancedActions"><button class="primary" id="freshCheck">Check answer</button><button type="button" id="freshHint">Show hint</button></div></form><p id="freshFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="freshFinish" hidden>Finish challenge</button><button id="freshClose">Back to station</button></div></dialog>
-<dialog id="assessment" class="learningDialog assessmentDialog" aria-labelledby="assessmentTitle" aria-describedby="assessmentInstructions">
+<dialog id="finalAssessmentDialog" class="learningDialog assessmentDialog" aria-labelledby="assessmentTitle" aria-describedby="assessmentInstructions">
  <h2 id="assessmentTitle">Final assessment</h2>
  <p id="assessmentInstructions">Answer 10 questions. Score at least 9 out of 10 to unlock your certificate.</p>
  <form id="assessmentForm">
@@ -583,7 +583,7 @@ get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;dele
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
 function syncBeginnerAssessment(){
  const eligible=profile?.done.length===5&&profile.alighted;
- const cleared=window.assessment?.passed('beginner');
+ const cleared=window.railAssessment?.passed?.('beginner');
  const text=cleared?'Download beginner certificate':'Take beginner final assessment';
  for(const id of ['certificate','finalCertificate','beginnerAssessment'])get(id).textContent=text;
  get('certificate').hidden=!eligible;
@@ -635,8 +635,8 @@ function downloadDispatchCertificate({learner,advanced=false,result,onDownload})
 }
 get('certificate').onclick=()=>{
  if(profile?.done.length!==5||!profile.alighted)return;
- const result=window.assessment.passed('beginner');
- if(!result){window.assessment.open('beginner',syncBeginnerAssessment);return}
+ const result=window.railAssessment.passed('beginner');
+ if(!result){window.railAssessment.open('beginner',syncBeginnerAssessment);return}
  const owner=profile;
  downloadDispatchCertificate({learner:name,result,onDownload:()=>{if(profile===owner)window.advancedTrack?.offer()}});
 };
@@ -1294,6 +1294,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./learning-v2.js"></script><script src="./advanced-v9.js"></script><script src="./assessment.js"></script>
+</script><script src="./learning-v2.js"></script><script src="./advanced-v10.js"></script><script src="./assessment-v2.js"></script>
 </html>
 
