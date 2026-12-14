@@ -87,6 +87,7 @@ dialog::backdrop{background:#242a2a9c;backdrop-filter:blur(2px)}
 footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 @media(max-width:650px){.titleRow{padding:17px 14px}.titleRow h1{font-size:clamp(35px,9vw,57px)}}
 .stationLanguages{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;margin:0;padding:7px 12px;background:#ede3bf;border-block:1px solid #ad9a63;color:#282e2b;font-weight:700;font-size:14px;line-height:1.4}.stationLanguages:empty{display:none}.stationLanguages span{overflow-wrap:anywhere}
+.assessmentDialog{width:min(660px,calc(100% - 24px))}.assessmentDialog fieldset{margin:16px 0}.assessmentDialog legend{font-weight:700;line-height:1.4}.assessmentDialog #assessmentChoices label{padding:7px 4px;align-items:center;cursor:pointer}.assessmentDialog #assessmentChoices input{flex:none;accent-color:#9b3635}.assessmentDialog ol{padding-left:24px}.assessmentDialog li{margin-bottom:10px}.assessmentDialog #assessmentScore{font-weight:700}
 </style>
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
 <main>
@@ -107,12 +108,12 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <canvas class="journeyScene" id="journeyScene" width="900" height="320" role="img" aria-label="Passenger with luggage on the platform, in a sleeper coach, and at the destination"></canvas>
 <p class="journeyStage mono" id="tripStage" role="status"></p>
 <p class="journeyCaption" id="journeyCaption" role="status"></p>
-<div class="actions"><button class="primary" id="journeyAction"></button><button id="skipJourney" hidden>Skip to junction</button><button class="primary" id="finalCertificate" hidden>Download certificate</button></div>
+<div class="actions"><button class="primary" id="journeyAction"></button><button id="skipJourney" hidden>Skip to junction</button><button class="primary" id="finalCertificate" hidden>Take beginner final assessment</button></div>
 </section>
 <section class="panel pad advanced" id="advancedPanel" hidden aria-labelledby="advancedTitle">
 <div class="advancedHead"><div><p class="tag">Rail Command India · Advanced Track</p><h2 id="advancedTitle" tabindex="-1"></h2><ol class="stationRoute advancedRoute" id="advancedRoute" aria-label="Advanced journey stops"></ol></div><strong class="xp mono" id="advancedXP"></strong></div>
 <div class="advancedNav" id="advancedNav" aria-label="Advanced missions"></div>
-<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button><button id="advancedFinalCheck" hidden>Take final challenge</button><button id="shareDispatch" hidden>Share a dispatch challenge</button></div>
+<div class="advancedActions" style="margin:0 0 14px"><button id="advancedStationView" aria-pressed="true">3D view</button><button data-weather="day" aria-pressed="true">Day</button><button data-weather="night" aria-pressed="false">Night</button><button id="advancedProjector" aria-pressed="false">Classroom mode</button><button id="advancedExit">Beginner journey</button><button class="primary" id="advancedCertificate" hidden>Download Advanced Certificate</button><button id="advancedFinalCheck" hidden>Take final challenge</button><button class="primary" id="advancedAssessment" hidden>Take advanced final assessment</button><button id="shareDispatch" hidden>Share a dispatch challenge</button></div>
 <p id="advancedClassNote" class="notice" hidden>Ask the room to vote before committing a prediction. Reveal the event trace when you are ready to discuss.</p>
 <div class="advancedGrid">
  <div>
@@ -202,11 +203,11 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <table class="sheet"><thead><tr><th>Train</th><th>From</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="board"></tbody></table>
 <form class="controls" id="answerForm"><label>Minimum platforms<select id="answer" required></select></label><button class="primary" id="submit">Confirm</button></form>
 <p id="feedback" class="notice" role="status"></p><p id="event" class="notice mono" aria-live="polite"></p><p id="beginnerPeak" class="notice" role="status" hidden></p>
-<div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next junction</button><button id="testCases">Platform test cases</button><button id="certificate" class="primary" hidden>Download certificate</button></div>
+<div class="actions" style="margin-top:12px"><button id="next" class="primary" hidden>Next junction</button><button id="testCases">Platform test cases</button><button id="certificate" class="primary" hidden>Take beginner final assessment</button></div>
 </section>
 </div>
 </main>
-<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="advancedLauncher" hidden>Advanced Track</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
+<footer><div><b>Powered By Kapil</b><div class="muted" id="learner">Level 0 · Station intro</div></div><div class="toolbar"><div class="installBar"><button id="install">Install app</button><small id="offlineStatus" role="status"></small></div><span id="gameSoundSlot"><button id="sound" aria-pressed="false">Sound off</button></span><button id="showWelcome" hidden>All levels</button><button id="beginnerAssessment" class="primary" hidden>Take beginner final assessment</button><button id="advancedLauncher" hidden>Advanced Track</button><button id="reset" hidden>Reset</button><button id="logoff" hidden>Log off</button></div></footer><p class="appHelp muted" id="appHelp" hidden style="padding:0 4vw 12px">On Android or desktop, open your browser menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p>
 <dialog id="quickDialog" class="learningDialog" aria-labelledby="quickTitle"><p class="tag">Signal control</p><h2 id="quickTitle">One train is approaching</h2><p>It arrives at 09:03. Platform 1 is occupied until 09:04. Which platform should it enter?</p><canvas id="quickYard" class="quickYard" width="900" height="270" role="img" aria-label="A train approaches two platforms. Platform 1 is occupied."></canvas><div class="actions"><button id="quickP1">Assign platform 1</button><button id="quickP2">Assign platform 2</button></div><p id="quickFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="quickTicket" hidden>Get your ticket</button><form method="dialog"><button>Back to station</button></form></div></dialog>
 <dialog id="haltQuiz" class="learningDialog" aria-labelledby="haltTitle"><p class="tag" id="haltStation"></p><h2 id="haltTitle">Platform check</h2><form id="haltForm"><fieldset><legend id="haltQuestion"></legend><div id="haltChoices"></div></fieldset><div class="actions"><button class="primary" id="haltCheck">Check answer</button><button id="haltContinue" type="button" hidden>Enter junction</button><button id="haltBack" type="button">Back</button></div></form><p class="notice" id="haltFeedback" role="status"></p></dialog>
 <dialog id="freshDispatch" class="learningDialog" aria-labelledby="freshTitle"><p class="tag">Dispatch challenge</p><h2 id="freshTitle">A new timetable</h2><p>Find the minimum. At the same minute, count arrivals before departures.</p><table class="sheet"><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th></tr></thead><tbody id="freshRows"></tbody></table><form id="freshForm"><label>Minimum platforms<select id="freshCount" required></select></label><label>Why is this the minimum?<select id="freshReason" required>
@@ -215,6 +216,20 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <option value="reuse">Overlapping trains need separate platforms. Departures free platforms for reuse.</option>
 <option value="direction">Only trains approaching from the same direction need separate platforms.</option>
 </select></label><div class="advancedActions"><button class="primary" id="freshCheck">Check answer</button><button type="button" id="freshHint">Show hint</button></div></form><p id="freshFeedback" class="notice" role="status"></p><div class="actions"><button class="primary" id="freshFinish" hidden>Finish challenge</button><button id="freshClose">Back to station</button></div></dialog>
+<dialog id="assessment" class="learningDialog assessmentDialog" aria-labelledby="assessmentTitle" aria-describedby="assessmentInstructions">
+ <h2 id="assessmentTitle">Final assessment</h2>
+ <p id="assessmentInstructions">Answer 10 questions. Score at least 9 out of 10 to unlock your certificate.</p>
+ <form id="assessmentForm">
+  <p class="tag" id="assessmentProgress" tabindex="-1"></p>
+  <fieldset><legend id="assessmentQuestion"></legend><div id="assessmentChoices"></div></fieldset>
+  <div class="actions"><button type="button" id="assessmentBack">Previous question</button><button class="primary" id="assessmentNext" type="submit">Next question</button></div>
+ </form>
+ <div id="assessmentResult" hidden>
+  <p id="assessmentScore" role="status" tabindex="-1"></p>
+  <ul id="assessmentReview"></ul>
+ </div>
+ <div class="actions" style="margin-top:12px"><button type="button" id="assessmentRetry" hidden>Try again</button><button type="button" id="assessmentClose">Back to station</button></div>
+</dialog>
 <dialog id="shareDialog" class="learningDialog"><h2>Share a dispatch challenge</h2><p>This link opens the practice timetable.</p><label>Challenge link<input id="shareUrl" readonly></label><div class="advancedActions"><button class="primary" id="copyDispatch">Copy link</button><form method="dialog"><button>Close</button></form></div><p id="shareFeedback" class="notice" role="status"></p></dialog>
 <dialog id="advancedInvite" aria-labelledby="advancedInviteTitle">
 <p class="tag">Incoming message · Mumbai CSMT</p><h2 id="advancedInviteTitle">Another journey awaits</h2>
@@ -300,7 +315,7 @@ function refresh(){
  const passed=profile?.done.includes(level);
  get('next').hidden=!passed||(level===4&&!!profile?.alighted);
  get('next').textContent=level===4?'Deboard at Mumbai':'Travel to '+stops[level+1].city;
- get('certificate').hidden=profile?.done.length!==5||!profile.alighted;
+ syncBeginnerAssessment();
  get('submit').disabled=!profile||!!passed;get('answer').disabled=!profile||!!passed;
 }
 let beginnerPrediction=null,beginnerPeakShown=false;
@@ -322,6 +337,7 @@ function showView(view){
  get('xp').hidden=intro||view==='advanced';
  get('showWelcome').hidden=get('reset').hidden=get('logoff').hidden=intro;
  window.advancedTrack?.sync(view);
+ syncBeginnerAssessment();
 }
 function showWelcome(){
  stop();stopStationAudio();showView('welcome');refresh();
@@ -484,7 +500,7 @@ function updateJourney(now){
   trip.phase='complete';profile.alighted=true;save();
   get('journeyTitle').textContent='Journey complete · Mumbai CSMT';
   bilingualText(get('journeyCaption'),'यात्रा पूरी हुई।',name+' stepped onto Platform '+(service.lane+1)+' with their luggage. '+(profile.done.length*100)+' XP earned.');
-  action.hidden=true;get('finalCertificate').hidden=false;
+  action.hidden=true;get('finalCertificate').hidden=false;syncBeginnerAssessment();
  }
 }
 function arriveJourney(){
@@ -563,54 +579,68 @@ get('enter').onclick=()=>{
  stopStationAudio();get('learner').textContent=name+' · Coach C1 · Seat 18A';get('gate').close();showWelcome();
 };
 get('logoff').onclick=showIntro;get('reset').onclick=()=>{if(profile){stop();get('resetDialog').showModal()}};
-get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;delete profile.advanced;delete profile.halts;save();showWelcome()};
+get('confirmReset').onclick=()=>{profile.done=[];delete profile.completedAt;delete profile.alighted;delete profile.advanced;delete profile.halts;delete profile.assessments;save();showWelcome()};
 get('sound').onclick=async()=>{try{if(!sound){lastAudio ||= new AudioContext();await lastAudio.resume()}sound=!sound;get('sound').textContent=sound?'Sound on':'Sound off';get('sound').setAttribute('aria-pressed',sound)}catch{get('sound').textContent='Sound unavailable'}};
-function downloadDispatchCertificate({learner,advanced=false,completedAt,onDownload}){
- const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1100;
- const p=canvas.getContext('2d'),gold='#e2ad65',navy='#132638';
+function syncBeginnerAssessment(){
+ const eligible=profile?.done.length===5&&profile.alighted;
+ const cleared=window.assessment?.passed('beginner');
+ const text=cleared?'Download beginner certificate':'Take beginner final assessment';
+ for(const id of ['certificate','finalCertificate','beginnerAssessment'])get(id).textContent=text;
+ get('certificate').hidden=!eligible;
+ get('beginnerAssessment').hidden=!eligible||get('welcome').hidden;
+}
+function downloadDispatchCertificate({learner,advanced=false,result,onDownload}){
+ const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1131;
+ const p=canvas.getContext('2d'),ink='#17253d',muted='#47556b',accent=advanced?'#5647a0':'#225d90';
+ const lineColor='#dbe3ef',light=advanced?'#f1edff':'#e9f4fc';
  const fill=(x,y,w,h,color)=>{p.fillStyle=color;p.fillRect(x,y,w,h)};
- const type=(value,x,y,font,color,max=1420)=>{p.font=font;p.fillStyle=color;p.fillText(value,x,y,max)};
- fill(0,0,1600,1100,'#122638');fill(36,35,1528,1030,'#f7ecd4');
- const wash=p.createLinearGradient(0,0,1600,1100);wash.addColorStop(0,'#fff4df');wash.addColorStop(1,'#e9d5ad');
- fill(46,45,1508,1010,wash);
- p.strokeStyle='#9a6c3d';p.lineWidth=2;p.strokeRect(61,60,1478,980);
- fill(62,61,1476,200,navy);
- for(let x=85;x<1520;x+=22)fill(x,232,12,2,'#e2ad6560');
- p.textAlign='center';
- type('RAIL COMMAND INDIA',800,139,'bold 39px monospace','#ffe0a5');
- type(advanced?'ADVANCED TRACK   /   DISPATCH TRAINING':'FIVE-JUNCTION DISPATCH   /   TRAINING CERTIFICATE',800,183,'bold 21px monospace','#e9c78f');
- for(const x of [204,1396])for(let i=0;i<3;i++)fill(x-40+i*11,145+i*10,58,3,'#e2ad6588');
- type(advanced?'Advanced Dispatch Certificate':'Certificate of Completion',800,355,'bold 78px Georgia',navy);
- type('AWARDED TO',800,419,'bold 22px monospace','#795338');
- type(learner,800,513,'bold 83px Georgia',navy,1280);
- type(advanced?'Signal Control · Timetable Sweep · Capacity Proof':'Minimum Number of Railway Platforms · Greedy Approach',800,589,'27px system-ui',navy);
- const route=advanced?['Mumbai','Pune','Nagpur','Hyderabad']:stops.map(({city})=>city);
- p.strokeStyle='#967047';p.lineWidth=2;p.beginPath();p.moveTo(256,682);p.lineTo(1344,682);p.stroke();
- route.forEach((city,i)=>{
-  const x=256+i*1088/(route.length-1);
-  p.beginPath();p.arc(x,682,8,0,Math.PI*2);p.fillStyle=navy;p.fill();
-  type(city,x,723,'bold 22px system-ui',navy,220);
- });
- fill(466,780,668,77,navy);
- type(advanced?'600 ADVANCED XP EARNED':'500 XP EARNED',800,829,'bold 40px monospace','#ffd18a');
- type(new Date(completedAt).toLocaleString(),800,913,'23px system-ui','#604534');
- type('Powered By Kapil',800,992,'bold 24px system-ui',navy);
- fill(255,979,360,1,'#9c773d');fill(985,979,360,1,'#9c773d');
- for(const x of [123,1477]){
-  p.strokeStyle=gold;p.lineWidth=3;p.beginPath();p.arc(x,966,29,0,Math.PI*2);p.stroke();
-  type('RCI',x,972,'bold 14px monospace',navy,42);
+ const type=(value,x,y,font,color,max=1392)=>{p.font=font;p.fillStyle=color;p.fillText(value,x,y,max)};
+ const label=(value,x,y)=>type(value,x,y,'600 20px system-ui',muted);
+ const field=(caption,value,x,width)=>{label(caption,x,874);type(value,x,924,'600 32px system-ui',ink,width)};
+ const track=advanced?'Advanced Track':'Beginner Track';
+ const date=new Date(result.issuedAt);
+ const dateLabel=Intl.DateTimeFormat(undefined,{day:'numeric',month:'long',year:'numeric'}).format(date);
+ const timeLabel=Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(date);
+ fill(0,0,1600,1131,'#ffffff');
+ const top=p.createLinearGradient(0,0,1600,0);
+ top.addColorStop(0,accent);top.addColorStop(1,advanced?'#8b7bd0':'#3c9fa0');
+ fill(0,0,1600,14,top);
+ fill(102,100,50,50,light);
+ p.strokeStyle=accent;p.lineWidth=3;
+ for(const x of [116,137]){
+  p.beginPath();p.moveTo(x,110);p.lineTo(x,140);p.stroke();
  }
+ for(let y=115;y<138;y+=8)fill(112,y,29,2,accent);
+ type('Rail Command India',170,135,'600 31px system-ui',ink);
+ fill(102,178,1396,2,lineColor);
+ type(track.toUpperCase(),102,280,'700 24px system-ui',accent);
+ type(advanced?'Advanced Dispatch Certificate':'Certificate of Completion',102,380,'650 76px system-ui',ink);
+ label('Awarded to',102,463);
+ type(learner,102,565,'650 84px system-ui',ink,1396);
+ type(advanced?'Railway dispatch, timetable analysis and platform capacity':'Minimum number of railway platforms using the greedy approach',102,642,'400 30px system-ui',muted);
+ const route=advanced?'Mumbai   /   Pune   /   Nagpur   /   Hyderabad':'New Delhi   /   Bengaluru   /   Chennai   /   Kolkata   /   Mumbai';
+ type(route,102,714,'500 25px system-ui',accent,1380);
+ fill(102,811,1396,164,light);
+ field('FINAL ASSESSMENT',result.score+' / 10 · '+result.score*10+'%',132,332);
+ field('EXPERIENCE EARNED',advanced?'600 Advanced XP':'500 XP',516,346);
+ field('ISSUED',dateLabel+' · '+timeLabel,905,563);
+ fill(102,1026,1396,1,lineColor);
+ type('Powered By Kapil',102,1073,'600 25px system-ui',ink);
  canvas.toBlob(blob=>{
-  if(!blob)return;const link=document.createElement('a');link.href=URL.createObjectURL(blob);
-  link.download=advanced?'Rail-Command-India-Advanced-Certificate.png':'Rail-Command-India-Certificate.png';link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000);onDownload?.();
+  if(!blob)return;
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+  link.download=advanced?'Rail-Command-India-Advanced-Certificate.png':'Rail-Command-India-Certificate.png';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);onDownload?.();
  },'image/png');
 }
 get('certificate').onclick=()=>{
  if(profile?.done.length!==5||!profile.alighted)return;
+ const result=window.assessment.passed('beginner');
+ if(!result){window.assessment.open('beginner',syncBeginnerAssessment);return}
  const owner=profile;
- downloadDispatchCertificate({learner:name,completedAt:owner.completedAt,onDownload:()=>{if(profile===owner)window.advancedTrack?.offer()}});
+ downloadDispatchCertificate({learner:name,result,onDownload:()=>{if(profile===owner)window.advancedTrack?.offer()}});
 };
+get('beginnerAssessment').onclick=()=>get('certificate').onclick();
 const c=get('yard'),ctx=c.getContext('2d');
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function line(x,y,a,b,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
@@ -1264,6 +1294,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./learning-v2.js"></script><script src="./advanced-v8.js"></script>
+</script><script src="./learning-v2.js"></script><script src="./advanced-v9.js"></script><script src="./assessment.js"></script>
 </html>
 
