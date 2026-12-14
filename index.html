@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rail Command India | Railway Dispatch Simulator</title><meta name="apple-mobile-web-app-title" content="Rail Command India"><meta name="theme-color" content="#101718"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rail Command India | Railway Dispatch Simulator</title><meta name="apple-mobile-web-app-title" content="Rail Command India"><meta name="theme-color" content="#23292a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101718;color:#eee9d9;font:16px system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,64px);border-bottom:1px solid #314041}footer{border-top:1px solid #314041;border-bottom:0;color:#a7b7af;margin-top:26px}main{max-width:1500px;margin:auto;padding:24px clamp(16px,4vw,64px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,66px);line-height:1;letter-spacing:-.055em}h2{font-size:21px}small,.muted{color:#a7b7af}.mono,.tag,button,time,th{font-family:ui-monospace,Consolas,monospace}.tag{color:#efb65c;letter-spacing:.12em;font-size:13px;text-transform:uppercase}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:#efb65c}.clock{text-align:right;color:#efb65c}.toolbar,.actions,.levels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:18px}.panel{background:#192426;border:1px solid #374647;border-radius:12px;overflow:hidden}.pad{padding:18px}.scene{position:relative;background:#233638}.scene canvas{width:100%;display:block;aspect-ratio:960/480}.sceneLabel{position:absolute;top:14px;left:14px;background:#111b1be8;border:1px solid #46605a;border-radius:6px;padding:8px 10px}.sceneLabel b{display:block;color:#fae6b9}.sim{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;align-items:center}.sim strong{font-size:22px;color:#efb65c}.levels button{flex:1;min-width:44px}.levels .current{border-color:#efb65c;color:#efb65c}.levels .done{background:#294639}.levels{margin-top:13px}.titleRow{display:flex;justify-content:space-between;align-items:end;gap:12px}.xp{font-size:20px;color:#efb65c;white-space:nowrap}.caption{margin:0;color:#a7b7af}.sheet{width:100%;border-collapse:collapse;margin:4px 0 14px}.sheet th,.sheet td{text-align:left;padding:7px 4px;border-bottom:1px solid #394748;font-variant-numeric:tabular-nums}.sheet th{font-size:13px;color:#a7b7af}.sheet tr.active td{color:#a5efd3}.sheet td:last-child,.sheet th:last-child{text-align:right}.controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.controls label{flex:1;min-width:105px}label{display:block;color:#c5cec2;font-size:14px}input{width:100%;margin-top:5px;background:#101819;color:#f6eedb;border:1px solid #50605e;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer;padding:10px 12px;color:#e9eee4;background:#293639;border:1px solid #526463;border-radius:6px;font-weight:700;font-size:13px}button:hover:not(:disabled){filter:brightness(1.23)}button:disabled{opacity:.42;cursor:default}.primary{background:#efb65c;border-color:#efb65c;color:#1b2422}.notice{margin:12px 0 0;line-height:1.45;color:#d7dfd3}.good{color:#a5efd3}.bad{color:#ffc095}details{margin-top:16px;color:#c0cdc4}summary{cursor:pointer}details p{margin:8px 0 0}dialog{width:min(460px,calc(100% - 32px));background:#1d292a;border:1px solid #677a71;color:#f4ead4;padding:26px;border-radius:14px}dialog::backdrop{background:#0a1012c9;backdrop-filter:blur(4px)}#ticket{border:1px dashed #b1833b;background:#f1d59c;color:#28281f;padding:16px;margin:15px 0;border-radius:5px}#ticket b{font-size:25px;overflow-wrap:anywhere}#gateForm button{margin-top:14px}[hidden]{display:none!important}@media(max-width:880px){.layout{grid-template-columns:1fr}.titleRow{align-items:start}.clock{font-size:13px}}@media(max-width:420px){header{align-items:start}.sim{flex-wrap:wrap}footer{flex-wrap:wrap}}
 </style><style>
@@ -41,6 +41,51 @@
 body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 73%);color:#f6ecda}.titleRow{position:relative;align-items:center;padding:28px 26px;border:1px solid #415263;border-radius:13px;background:linear-gradient(108deg,#152635 4%,#213a46 76%,#1d3440);overflow:hidden;isolation:isolate}.titleRow:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.27;background:repeating-linear-gradient(117deg,transparent 0 45px,#a0c2c319 46px 47px,transparent 48px 90px);mask-image:linear-gradient(to right,transparent 30%,#000 90%)}.titleRow h1{font-size:clamp(42px,6.7vw,98px);line-height:.92;max-width:11ch;letter-spacing:-.067em;margin:8px 0 15px;color:#ffefd4}.titleRow .caption{color:#d1dfe1}.heroAction{display:grid;justify-items:start;gap:8px;align-self:end;flex:0 1 auto;min-width:0}.heroRoute{overflow-wrap:anywhere}.heroAction .primary{padding:14px 20px}.heroRoute{margin:0;color:#e7c993;font:12px ui-monospace,monospace;letter-spacing:.055em}.layout{gap:18px;align-items:start}.panel{background:#152535;border-color:#3b5060;border-radius:13px;box-shadow:0 12px 28px #0003}.pad{padding:20px}.stationMast{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#101b25;border-bottom:1px solid #455968;padding:10px 14px;font:700 12px ui-monospace,monospace;color:#e9ba7a;letter-spacing:.08em}.stationMast span:last-child{font-weight:500;color:#a7c5c6}.sceneLabel{background:#10222aec;border-color:#67847e}.sceneLabel b{font-size:21px}.stationBadge{background:#10212be9}.weather{border-color:#3b5060;background:#132330}.weather .tag{color:#d6b37c}.weather button[aria-pressed=true]{background:#304956;border-color:#e9b675}.sim{background:#162735}.announcementBoard{background:#171b1e;border-color:#3d535a}.ledDisplay{background:radial-gradient(circle,#614529 .7px,transparent 1px) 0 0/4px 4px,#1d160f}.ledMessage,.ledTrack{color:#ffd080}.primary{background:linear-gradient(125deg,#ffd293,#efaa54);border-color:#ffc778;color:#151e26;box-shadow:0 3px 12px #e8a55325}.primary:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ffc57b;outline-offset:3px}.sheet th{color:#c2d0d4}.sheet td,.sheet th{border-color:#354958}.sheet tr.active td{color:#a7f0cc;background:#26494155}.welcome,.journey,.advanced{background:linear-gradient(155deg,#1c3442,#132332 72%)}dialog{background:#192c3a;border-color:#778c87}.ticketMark{display:block;border-bottom:1px dashed #936c3a;padding-bottom:7px;margin-bottom:8px;font:700 12px monospace;letter-spacing:.085em}.rcHeader .clock{font-size:13px}footer{border-color:#394a59}
 @media(max-width:650px){.titleRow{padding:22px 17px;align-items:start;flex-wrap:wrap}.titleRow h1{font-size:clamp(39px,10vw,65px)}.heroAction{width:100%}.heroAction .primary{width:100%}.heroRoute{font-size:11px}.stationMast{padding:8px 11px}.pad{padding:15px}}@media(max-width:400px){.rcHeader .brand{font-size:12px}.rcHeader .clock{font-size:11px}.rcMark{width:28px;height:28px}.sceneLabel{top:7px;left:7px;padding:4px 6px}.sceneLabel b{font-size:16px}}
 .learningDialog{width:min(580px,calc(100% - 30px));max-height:calc(100dvh - 28px);overflow:auto}.learningDialog fieldset{border:1px solid #596e79;border-radius:8px;margin:12px 0;padding:12px}.learningDialog fieldset label{display:flex;gap:8px;margin:9px 0;align-items:baseline;color:#f5efdb}.learningDialog input[type=radio]{width:auto;margin:0;accent-color:#efb65c}.learningDialog textarea{width:100%;background:#101d28;border:1px solid #687e81;border-radius:6px;color:#f5e9d1;padding:8px;font:inherit}.quickYard{width:100%;height:auto;display:block;background:#273f43;border-radius:8px;margin:10px 0}.sheet tr.peakTrain td{background:#5b4e2e;color:#fff0b4}
+
+:root{--paper:#f2f1eb;--panel:#fcfbf7;--ink:#252d2f;--muted:#535e5d;--line:#c7c8bf;--rail-red:#8b302e;--dark-red:#682624;--rail-green:#245e48;--rail-black:#23292a;--focus:#155b73}
+body{background:#e6e6df;color:var(--ink)}
+.rcHeader{background:var(--rail-black);border:0;border-bottom:4px solid #a3473f;color:#fff8e9}
+.rcHeader small{color:#d7d6cc}.rcHeader .clock{color:#f5e3be}
+.rcMark{width:34px;height:34px;border:1px solid #dc9186;background:var(--rail-red);color:#fff6e8;border-radius:5px}
+.titleRow{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--rail-red);border-radius:6px;padding:22px 24px;gap:18px;box-shadow:0 2px 7px #30393212}
+.titleRow:after{display:none}.titleRow h1{color:#272f31;max-width:none;font-size:clamp(36px,6vw,75px);line-height:.98;letter-spacing:-.05em;margin:5px 0 10px}.titleRow .caption{color:var(--muted)}
+.heroRoute{color:#58524b;letter-spacing:.045em}.heroAction .primary{padding:11px 14px}
+.tag{color:var(--rail-red);font-weight:750;letter-spacing:.095em}
+.panel{color:var(--ink);background:var(--panel);border-color:var(--line);border-radius:6px;box-shadow:0 2px 7px #30393212}
+.welcome,.journey,.advanced{background:var(--panel)}
+.stationMast{background:#292e2d;border-color:#6a6158;color:#efeee5;letter-spacing:.08em}
+.stationMast button{background:#3e4442;border-color:#6f7773;color:#f7f4e8}
+.stationMast span:last-child{color:#e5e4da}
+.sceneLabel{background:#272e2de9;border-color:#70766b}.sceneLabel .tag{color:#f3ddae}.sceneLabel b{color:#fff5dd}
+.stationBadge{background:#242b2ae8;border-color:#7c8177;color:#fff2d4}
+.weather,.sim{background:#e9e8e0;border-color:var(--line)}.weather .tag{color:#5c5350}
+.sim strong,.xp{color:var(--rail-red)}
+.weather button[aria-pressed=true],.levels .current,.advancedNav [aria-current=step]{background:#e9d3cb;border-color:#9b554a;color:#6e2420}
+.levels .done{background:#dce9df;color:#234b39}
+.weather button[aria-pressed=true]{box-shadow:inset 0 -2px #9b554a}
+.muted,small,.caption,details{color:var(--muted)}
+button{background:#f5f3eb;border-color:#a9aea7;color:#283334;border-radius:5px}
+button:hover:not(:disabled){background:#e6e8df;filter:none}
+.primary{background:var(--rail-red);border-color:var(--dark-red);color:#fff9ee;text-shadow:none;box-shadow:none}
+.primary:hover:not(:disabled){background:var(--dark-red);filter:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.55}
+.sheet th,.sheet td{border-color:#cccec5}.sheet th{color:#465656}.sheet tr.active td{color:#224c3a;background:#e0ece2}.sheet tr.peakTrain td{background:#f0e5c9;color:#4e3a21}
+label{color:#354446}input,.advancedForm select,.testDialog select,.learningDialog textarea{background:#fffefb;border-color:#9ba8a1;color:#253133}
+.learningDialog fieldset,.learningDialog fieldset label{color:var(--ink);border-color:var(--line)}
+.notice{color:#344745}.good{color:#1f593d}.bad,.advancedIssue{color:#8b2e2c}
+dialog{background:var(--panel);color:var(--ink);border-color:#9ca49b;box-shadow:0 12px 42px #141c1d49;border-radius:8px}
+dialog::backdrop{background:#242a2a9c;backdrop-filter:blur(2px)}
+#ticket{background:#f6edda;border-color:#ad8763;color:#292c2a}
+.stationRoute li{background:#ebece5;border-color:#b9c1b7;color:#344643}.stationRoute [aria-current=step]{background:#ead8cb;border-color:#a66256;color:#732c28}
+.puneHint,.timingHint,.advancedTrace,#journey .passengerBoard{background:#eaece5;border-color:#b4bdb2;color:#2f4240}
+.puneHint summary,.timingHint summary,.timingHint dt,.puneHint dt{color:#762e2b}.advancedStrip li{background:#f6f5ed;color:#394a47;border-color:#b4bdb2}.advancedStrip li.active{background:#ead6c2;color:#5b3521;border-color:#ab784b}.advancedStrip li.peak{border-color:#588268;color:#29583d}
+#journey .passengerBoard dt,#journey .journeyWhy{color:#445b57}#journey .passengerBoard dd{color:#262f31}#journey .journeyStage{color:#734139}.journeyCaption [lang=hi]{color:#743d32}
+.testTracks div{background:#edeee9;border-color:#aab8ae;color:#394b47}.testTracks .occupied{background:#eae2cc;border-color:#ac864a;color:#584222}.testTracks .conflict{background:#edd7d2;border-color:#a76056;color:#6f251f}
+.announcementBoard{background:#303230;border-color:#565a54}.announcementBoard .tag{color:#e2d6bb}
+.ledDisplay{background:radial-gradient(circle,#6a4c29 .65px,transparent 1px) 0 0/4px 4px,#211d16;border-color:#7e6b4b}.ledTrack,.ledTimes{color:#ffd481}.ledLanguage{background:#594329;color:#ffdf9d}
+footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
+@media(max-width:650px){.titleRow{padding:17px 14px}.titleRow h1{font-size:clamp(35px,9vw,57px)}}
 </style>
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
 <main>
@@ -183,7 +228,7 @@ body{background:radial-gradient(ellipse at 62% 0,#1d3b49 0,#101d2b 37%,#0c1722 7
 <p class="notice testResult" id="testResult" role="status"></p>
 </dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
-<script src="./rail-3d.js"></script>
+<script src="./rail-3d-v2.js"></script>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
 <script src="./announcements/bilingual-hi-departure.js"></script>
@@ -552,11 +597,11 @@ function label(s,x,y,color,size=13){ctx.fillStyle=color;ctx.font='bold '+size+'p
 const background=document.createElement('canvas');background.width=960;background.height=480;
 function station(stop){
  const {cladding,sign,lights,terrace}=stationArchitecture[stop.code];
- const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#d1a670');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
- circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#526b66');
- poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#3e5750');
+ const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,stop.sky);g.addColorStop(1,'#c6c7b2');ctx.fillStyle=g;ctx.fillRect(0,0,960,190);
+ circle(776,48,27,'#e7c891');poly([[0,95],[83,58],[180,88],[284,58],[413,93],[551,53],[666,80],[758,54],[960,97],[960,156],[0,156]],'#687972');
+ poly([[0,114],[118,89],[205,110],[321,80],[475,116],[599,95],[780,116],[872,82],[960,105],[960,157],[0,157]],'#526560');
  for(let i=0;i<32;i++){const x=(i*73)%970,y=101+(i*17)%30;poly([[x-10,y+23],[x,y-9],[x+10,y+23]],i%2?'#324e43':'#3a584b')}
- box(0,133,960,347,'#394745');box(0,127,960,8,'#333e36');
+ box(0,133,960,347,'#555951');box(0,127,960,8,'#333e36');
  box(305,81,350,50,cladding);poly([[282,83],[316,57],[644,57],[678,83]],stop.roof);line(282,83,678,83,'#e6b16b',3);
  box(348,88,263,29,sign);ctx.save();ctx.textAlign='center';label(stop.name.toUpperCase(),480,108,'#f0d8a6',17);ctx.restore();
  if(terrace===1){box(355,59,250,6,'#d6d1ac');for(let x=370;x<604;x+=23)line(x,63,x+17,77,'#969477',1)}
@@ -570,7 +615,7 @@ function station(stop){
   box(0,y-12,960,30,'#333733');
   for(let x=0;x<960;x+=17){box(x,y-8,5,23,'#685e4a');box(x+1,y-7,2,19,'#81735a')}
   for(const dy of [-4,9]){line(0,y+dy,960,y+dy,'#161e1e',4);line(0,y+dy-1,960,y+dy-1,'#81918a',1)}
-  box(82,y+18,793,23,'#687675');box(82,y+18,793,3,'#e6bd74');
+  box(82,y+18,793,23,'#8c8c7f');box(82,y+18,793,3,'#d8b753');
   for(let x=88;x<875;x+=32)line(x,y+24,x,y+36,'#a4ad9c34');
   for(const x of [266,635]){box(x,y+22,58,13,'#30494a');box(x+3,y+23,52,2,'#90aca3');line(x+2,y+35,x+2,y+40,'#283a39',2);line(x+55,y+35,x+55,y+40,'#283a39',2)};box(82,y+39,793,3,'#323e37');
   for(let x=86;x<868;x+=24)box(x,y+22,12,1,'#e2bc59');
