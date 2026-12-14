@@ -1,4 +1,4 @@
-const cacheName = 'ndls-dispatch-v18';
+const cacheName = 'ndls-dispatch-v19';
 const shell = ['./', './index.html', './advanced-v5.js', './rail-3d.js', './manifest.webmanifest', './icon.svg', './announcements/journey-hi.js', './announcements/journey-en.js', './announcements/bilingual-hi-number.js', './announcements/bilingual-hi-arrival.js', './announcements/bilingual-hi-departure.js', './announcements/bilingual-en-number.js', './announcements/bilingual-en-arrival.js', './announcements/bilingual-en-departure.js'];
 
 self.addEventListener('install', event => {
