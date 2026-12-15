@@ -88,8 +88,44 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 @media(max-width:650px){.titleRow{padding:17px 14px}.titleRow h1{font-size:clamp(35px,9vw,57px)}}
 .stationLanguages{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;margin:0;padding:7px 12px;background:#ede3bf;border-block:1px solid #ad9a63;color:#282e2b;font-weight:700;font-size:14px;line-height:1.4}.stationLanguages:empty{display:none}.stationLanguages span{overflow-wrap:anywhere}
 .assessmentDialog{width:min(660px,calc(100% - 24px))}.assessmentDialog fieldset{margin:16px 0}.assessmentDialog legend{font-weight:700;line-height:1.4}.assessmentDialog #assessmentChoices label{padding:7px 4px;align-items:center;cursor:pointer}.assessmentDialog #assessmentChoices input{flex:none;accent-color:#9b3635}.assessmentDialog ol{padding-left:24px}.assessmentDialog li{margin-bottom:10px}.assessmentDialog #assessmentScore{font-weight:700}
+
+.deviceDialog{width:min(520px,calc(100% - 28px));padding:24px;max-height:calc(100dvh - 24px);overflow:auto}
+.deviceOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.deviceOptions button{min-height:52px;font-size:1rem}
+.device-pending main,.device-pending footer{visibility:hidden}
+.device-mobile main{max-width:760px;padding:12px clamp(10px,3vw,24px)}
+.device-mobile .rcHeader,.device-mobile footer{flex-wrap:wrap;gap:9px}
+.device-mobile .rcHeader{padding:10px 12px}
+.device-mobile .rcHeader .clock{font-size:12px}
+.device-mobile .titleRow{padding:15px;align-items:start}
+.device-mobile .titleRow h1{max-width:none;font-size:clamp(30px,8vw,54px)}
+.device-mobile .layout,.device-mobile .advancedGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+.device-mobile .pad{padding:12px}
+.device-mobile button,.device-mobile select{min-height:44px}.device-mobile input:not([type=radio]),.device-mobile select{font-size:16px}
+.device-mobile .heroAction,.device-mobile .heroAction .actions{width:100%}
+.device-mobile .heroAction button{flex:1 1 135px}
+.device-mobile .welcomeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.device-mobile .welcomeGrid button{min-width:0;overflow-wrap:anywhere}
+.device-mobile .sheet{table-layout:fixed}
+.device-mobile .sheet th,.device-mobile .sheet td{padding:6px 3px;font-size:clamp(11px,3.2vw,14px);overflow-wrap:normal}
+.device-mobile .sheet td:nth-child(2){white-space:normal}
+.device-mobile .passengerBoard dd{overflow-wrap:anywhere}
+.device-mobile .sceneLabel{top:7px;left:7px;padding:4px 6px}
+.device-mobile .sceneLabel b{font-size:16px}
+.device-mobile .weather,.device-mobile .sim{padding:8px;gap:6px;flex-wrap:wrap}
+.device-mobile .stationBadge{font-size:10px}
+.device-mobile .ledDisplay{gap:6px;padding:7px}
+.device-mobile .learningDialog{padding:16px}
+.device-mobile .learningDialog fieldset{min-width:0}
+.device-mobile .learningDialog fieldset label{min-height:44px;align-items:center;margin:4px 0}
+@media(max-width:440px){.device-mobile .rcHeader .clock{order:3;flex-basis:100%;text-align:left}.device-mobile .welcomeGrid{grid-template-columns:minmax(0,1fr)}.device-mobile .advancedForm>div{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time></header>
+<header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time><button id="changeDevice" type="button">Device layout</button></header>
+<dialog id="deviceChoiceDialog" class="deviceDialog" aria-labelledby="deviceQuestion">
+ <h2 id="deviceQuestion">Are you on a laptop or a mobile?</h2>
+ <p>Choose the layout that fits how you play.</p>
+ <div class="deviceOptions"><button id="deviceLaptop" type="button">Laptop</button><button id="deviceMobile" class="primary" type="button">Mobile</button></div>
+</dialog>
 <main>
 <div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><div class="heroAction" id="heroAction"><p class="heroRoute">NEW DELHI · BENGALURU · CHENNAI · KOLKATA · MUMBAI</p><div class="actions"><button class="primary" id="quickDispatch">Try a quick dispatch</button><button id="openGate">Play challenge</button></div></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
 <section class="panel pad welcome" id="welcome" hidden aria-labelledby="welcomeTitle">
@@ -956,8 +992,35 @@ function playDemoEvents(now){
  }
 }
 const cinematicEnd=5.15;
-let use3D=true;
-try{use3D=localStorage.getItem('rail-command-view')!=='2d'}catch{}
+let use3D=true,deviceMode='',lastMobileFrame=-Infinity;
+const layoutKey='rail-command-device';
+const deviceDialog=get('deviceChoiceDialog');
+function applyDevice(mode){
+ const starting=!deviceMode;
+ deviceMode=mode;
+ document.body.classList.remove('device-pending');
+ document.body.classList.toggle('device-mobile',mode==='mobile');
+ try{
+  localStorage.setItem(layoutKey,mode);
+  const savedView=localStorage.getItem('rail-command-view-'+mode);
+  use3D=savedView?savedView==='3d':mode==='laptop';
+ }catch{use3D=mode==='laptop'}
+ updateViewButtons();
+ get('changeDevice').textContent=mode==='mobile'?'Mobile layout':'Laptop layout';
+ if(deviceDialog.open)deviceDialog.close();
+ if(starting)document.dispatchEvent(new Event('rail-device-ready'));
+}
+get('deviceLaptop').onclick=()=>applyDevice('laptop');
+get('deviceMobile').onclick=()=>applyDevice('mobile');
+get('changeDevice').onclick=()=>{if(!deviceDialog.open)deviceDialog.showModal()};
+deviceDialog.addEventListener('cancel',event=>{if(!deviceMode)event.preventDefault()});
+function selectInitialDevice(){
+ let saved;
+ try{saved=localStorage.getItem(layoutKey)}catch{}
+ if(saved==='mobile'||saved==='laptop'){applyDevice(saved);return}
+ document.body.classList.add('device-pending');
+ deviceDialog.showModal();
+}
 function updateViewButtons(){
  for(const id of ['stationView','advancedStationView']){
   const button=get(id);button.textContent=use3D?'3D view':'2D view';
@@ -966,7 +1029,7 @@ function updateViewButtons(){
 }
 for(const id of ['stationView','advancedStationView'])get(id).onclick=()=>{
  use3D=!use3D;updateViewButtons();
- try{localStorage.setItem('rail-command-view',use3D?'3d':'2d')}catch{}
+ try{localStorage.setItem('rail-command-view-'+deviceMode,use3D?'3d':'2d')}catch{}
 };
 updateViewButtons();
 function stationIn3D(trains,occupied,now){
@@ -1163,6 +1226,8 @@ function drawBrakeDust(x,lane,direction,t){
  ctx.restore();
 }
 function draw(now){
+ if(!deviceMode||(deviceMode==='mobile'&&now-lastMobileFrame<30)){requestAnimationFrame(draw);return}
+ if(deviceMode==='mobile')lastMobileFrame=now;
  if(get('quickDialog').open){requestAnimationFrame(draw);return}
  updateAnnouncementBoard(now);
  if(backgroundNight!==conditions.night)station(activeJunction,conditions.night);
@@ -1192,7 +1257,7 @@ function draw(now){
  requestAnimationFrame(draw);
 }
 const conditions={night:false,rain:false,clouds:false,lightning:false,thunder:false};
-showIntro();requestAnimationFrame(draw);
+showIntro();selectInitialDevice();requestAnimationFrame(draw);
 </script><script>
 const fx=get('weatherCanvas'), f=fx.getContext('2d');
 const drops=Array.from({length:105},()=>({x:Math.random()*1040,y:Math.random()*480,s:180+Math.random()*340}));
@@ -1245,6 +1310,7 @@ for(const control of document.querySelectorAll('button[data-weather]')){
  control.addEventListener('click',()=>setWeather(control.dataset.weather));
 }
 function atmosphere(now){
+ if(!deviceMode){requestAnimationFrame(atmosphere);return}
  const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;f.clearRect(0,0,960,480);
  if(conditions.clouds||conditions.rain){
   for(let i=0;i<9;i++){
@@ -1294,6 +1360,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   catch{get('offlineStatus').textContent='Offline setup unavailable'}
  });
 }
-</script><script src="./learning-v2.js"></script><script src="./advanced-v10.js"></script><script src="./assessment-v2.js"></script>
+</script><script src="./learning-v3.js"></script><script src="./advanced-v10.js"></script><script src="./assessment-v2.js"></script>
 </html>
 
