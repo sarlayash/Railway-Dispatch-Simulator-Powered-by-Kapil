@@ -92,6 +92,14 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 .deviceDialog{width:min(520px,calc(100% - 28px));padding:24px;max-height:calc(100dvh - 24px);overflow:auto}
 .deviceOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 0}
 .deviceOptions button{min-height:52px;font-size:1rem}
+.deviceHeaderActions{display:flex;gap:6px;flex-wrap:wrap}
+.phoneShare{margin-top:16px;padding:14px;border:1px solid #ddd4c5;border-radius:10px;background:#f8f5ee;display:grid;grid-template-columns:208px minmax(0,1fr);gap:14px;align-items:center}
+.phoneShare img{display:block;width:100%;max-width:208px;height:auto;justify-self:center;background:#fff}
+.phoneShare h3{margin:0 0 7px;font-size:17px}.phoneShare p{margin:0 0 10px;line-height:1.4}
+.phoneShare a{display:inline-flex;align-items:center;min-height:44px;color:#722e2e;font-weight:700}
+.deviceDialogClose{margin-top:12px;min-height:44px}
+@media(max-width:430px){.phoneShare{grid-template-columns:minmax(0,1fr);text-align:center;gap:7px}}
+
 .device-pending main,.device-pending footer{visibility:hidden}
 .device-mobile main{max-width:760px;padding:12px clamp(10px,3vw,24px)}
 .device-mobile .rcHeader,.device-mobile footer{flex-wrap:wrap;gap:9px}
@@ -120,11 +128,17 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 .device-mobile .learningDialog fieldset label{min-height:44px;align-items:center;margin:4px 0}
 @media(max-width:440px){.device-mobile .rcHeader .clock{order:3;flex-basis:100%;text-align:left}.device-mobile .welcomeGrid{grid-template-columns:minmax(0,1fr)}.device-mobile .advancedForm>div{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time><button id="changeDevice" type="button">Device layout</button></header>
+<header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time><div class="deviceHeaderActions"><button id="changeDevice" type="button">Device layout</button><button id="openPhoneShare" type="button">Play on phone</button></div></header>
 <dialog id="deviceChoiceDialog" class="deviceDialog" aria-labelledby="deviceQuestion">
  <h2 id="deviceQuestion">Are you on a laptop or a mobile?</h2>
- <p>Choose the layout that fits how you play.</p>
- <div class="deviceOptions"><button id="deviceLaptop" type="button">Laptop</button><button id="deviceMobile" class="primary" type="button">Mobile</button></div>
+ <p id="deviceInstructions">Choose the layout that fits how you play.</p>
+ 
+ <div class="deviceOptions" id="deviceOptions"><button id="deviceLaptop" type="button">Laptop</button><button id="deviceMobile" class="primary" type="button">Mobile</button></div>
+ <section class="phoneShare" aria-labelledby="phoneShareTitle">
+  <img width="588" height="588" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkwAAAJMAQAAAAAgH8RuAAAFUElEQVR4nO2dbZLbIAyGQdP/zg16/2P1BvYJ1OFLFskmSKm3jtn3mZ1sgsU7jmMNIAGOHA5io6OUQoCUHXLYDoCUHXLYDoCUHXLYDoCUHXLYDoCUHXLYDoCUHXLYDoCUHXLYDoCUHXLYDoDU1a9V4Mz+eSkFHJZcmF95TX/yXsq7KutnfkGClBmym46AlP9aLc31UnQlxlvgPzF9zq/xd/W46okLlze9/+Ky2yGH7QBIXf1a/ZJ3MXlibuQWjuXjdiuHeIul4Uvl2aa+SpWDz4ogZYbspiMgdbIParhzrkos5VsMW/wqo4Ff0A45bAdAasZrtaW+aHr9vY8KeU0jRylMBv/5rN6E3q34CKTskMP2p0v9knfStEWJt2yR098tLGtc1tj6pemvr3L0WRGkzJDddASkPiUuGox/AuKibshf5RmQmqQdZFVUBn31Vb0JbTBYbPgaX5AgZYbspiMg5YBbNnBPArbsQx0Dlvwgs0oFBincQX7QAXmMXwOpeXwwlBS8ZOfLUXFD3o/u/tjy9fDBKW4GgtSJPihISycf79rBIC1mmzNTa6IddEAe49dA6urXKtz7WuuRVr/T89NCc0bdU22zZeCD178ZCFLnx0WX5l8PLSBrp9N+KqNCtIMOyGP8GkjNlR/caiA0T1SrScA0La0kB/MctjyFJntlOfotZ0WQMkN20xGQOrkvyi0yo0M0XR+VW0T0zgAxGTfkr/IMSM02X5TzxJiaDSwJwdwIxjKFu03nrhNHl7WkC48+K4KUGbKbjoDUyXHRIFND+5LHiCj3QRuMB/3QG3WeAKmrX6vQPKjrbUqKUApZjqplg10JYjKXvxkIUp/QF40Lq+nZN1XIqQtaVhGmLuithm5y+dFnRZAyQ3bTEZA6OzexqC5o64XucZg13G1qcT9dDe2gA/IYvwZSk1wrblNf0i4WLSMfbyHGtIK+bmexfLVsEDGZ6W6GI6BDVH6GVFAN2T6+uzvU5e6DmtfdTeT+zC9IkDJDdtMRkHLA/UxR8az7aAwr71OdUsyTeQt6r9pXQGqquWqsW0NZJfHgbqG1fV06A+3g5W8GgtS5a3ijinNWn8zJ+hIL5TbuK0ejrORtsVP8gh7IZf0SSE2UH+TutR6VRjAjawbLR8zZnutmIEidv4Z36RZQdAZBDQbv1tSjL+qG/FWeAamp4qJBdtIu6PBLUG/6AE6r/plfkCBlhuymIyDlHg/GNriTGTL7fhbNJaPeS62Y1YncJaGIy26HHLYDIDVRbiKofIQM93SMNLMPA9UeUGgHp7gZCFKnjwdZxVt0Il7GfUHv49QSFvBBP/RGnSdA6urXKuztoFrAK81fojlaECdVw0OMBye6GQhSJ+YH47KWDGB6U0r6vCHXRbtpVUWtUtZT7Jv94he0Qw7bAZCabW9D1r1QWUsoE9hUnkKGkOiLznIzEKQ+5HkT3Hcyd0dbW7ZC7yeD/UXfgd6q9SWQmuVaLbvHyVN3y/KlenRN/9NjedVeo/3DXz77Cx4AHSFSgJQd+lF7/Ia7wIsOja57I6j3I0VMZqKbgSD1CXtZhBaNKRn5GoqRPSvaLha5pG550aI0+AXtkMN2AKQm9EHObhXbZr/lY5DnoOXQ6P7A0G85K4KUGbKbjoDUydeKJScoy5TKvhblmYNLHirG/DD6P/Vh2ftsmW87q3+G/l2iASk75LD96VLhMS767ElnoX8oYa2O503MczMQpM64VvHhcbrvsuEXtEMO2wGQskMO2wGQskMO2wGQskMO2wGQskMO2wGQskMO2wGQskMO2wGQskMO2wGQskMO20tK/QV1EPBL1rBONwAAAABJRU5ErkJggg==" alt="QR code for Rail Command India">
+  <div><h3 id="phoneShareTitle">Scan to play on your phone</h3><p>Point your phone camera at the code, then tap the link to open Mobile mode.</p><a href="https://sarlayash.github.io/Railway-Dispatch-Simulator-Powered-by-Kapil/?device=mobile">Open the mobile game</a></div>
+ </section>
+ <button class="deviceDialogClose" id="closeDeviceDialog" type="button" hidden>Close</button>
 </dialog>
 <main>
 <div class="titleRow"><div><p class="tag">FIVE-JUNCTION DISPATCH</p><h1>Rail Command India</h1><p class="caption">Run the junctions. Find the minimum number of platforms.</p></div><div class="heroAction" id="heroAction"><p class="heroRoute">NEW DELHI · BENGALURU · CHENNAI · KOLKATA · MUMBAI</p><div class="actions"><button class="primary" id="quickDispatch">Try a quick dispatch</button><button id="openGate">Play challenge</button></div></div><b class="xp mono" id="xp" hidden>0 XP</b></div>
@@ -1012,14 +1026,24 @@ function applyDevice(mode){
 }
 get('deviceLaptop').onclick=()=>applyDevice('laptop');
 get('deviceMobile').onclick=()=>applyDevice('mobile');
-get('changeDevice').onclick=()=>{if(!deviceDialog.open)deviceDialog.showModal()};
+function showDeviceDialog(share=false){
+ if(deviceDialog.open)return;
+ get('deviceQuestion').textContent=share?'Play on your phone':'Are you on a laptop or a mobile?';
+ get('deviceInstructions').hidden=get('deviceOptions').hidden=share;
+ get('closeDeviceDialog').hidden=!deviceMode;
+ deviceDialog.showModal();
+}
+get('changeDevice').onclick=()=>showDeviceDialog();
+get('openPhoneShare').onclick=()=>showDeviceDialog(true);
+get('closeDeviceDialog').onclick=()=>deviceDialog.close();
 deviceDialog.addEventListener('cancel',event=>{if(!deviceMode)event.preventDefault()});
 function selectInitialDevice(){
  let saved;
  try{saved=localStorage.getItem(layoutKey)}catch{}
+ if(new URLSearchParams(location.search).get('device')==='mobile'){applyDevice('mobile');return}
  if(saved==='mobile'||saved==='laptop'){applyDevice(saved);return}
  document.body.classList.add('device-pending');
- deviceDialog.showModal();
+ showDeviceDialog();
 }
 function updateViewButtons(){
  for(const id of ['stationView','advancedStationView']){
@@ -1362,4 +1386,5 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 </script><script src="./learning-v3.js"></script><script src="./advanced-v10.js"></script><script src="./assessment-v2.js"></script>
 </html>
+
 
