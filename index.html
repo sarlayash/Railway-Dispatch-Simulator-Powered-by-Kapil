@@ -137,6 +137,18 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 @media(max-width:440px){.device-mobile .rcHeader .clock{order:3;flex-basis:100%;text-align:left}.device-mobile .welcomeGrid{grid-template-columns:minmax(0,1fr)}.device-mobile .advancedForm>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time><div class="deviceHeaderActions"><button id="changeDevice" type="button">Device layout</button><button id="openPhoneShare" type="button">Play on phone</button></div></header>
+<dialog id="certificateVerificationDialog" class="learningDialog" aria-labelledby="certificateVerificationTitle">
+ <h2 id="certificateVerificationTitle">Check a Rail Command India certificate</h2>
+ <p id="certificateVerificationStatus" role="status"></p>
+ <dl id="certificateVerificationDetails" class="passengerBoard" hidden>
+  <div><dt>Learner</dt><dd id="certificateVerifiedName"></dd></div>
+  <div><dt>Track</dt><dd id="certificateVerifiedTrack"></dd></div>
+  <div><dt>Score</dt><dd id="certificateVerifiedScore"></dd></div>
+  <div><dt>Issued</dt><dd id="certificateVerifiedDate"></dd></div>
+  <div><dt>Certificate ID</dt><dd id="certificateVerifiedId"></dd></div>
+ </dl>
+ <a class="primary" style="display:inline-block;padding:10px 14px;border-radius:6px" href="./">Open game</a>
+</dialog>
 <dialog id="deviceChoiceDialog" class="deviceDialog" aria-labelledby="deviceQuestion">
  <h2 id="deviceQuestion">Are you on a laptop or a mobile?</h2>
  <p id="deviceInstructions">Choose your device to start the game.</p>
@@ -316,7 +328,7 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <p class="notice testResult" id="testResult" role="status"></p>
 </dialog>
 <dialog id="resetDialog"><h2>Reset your progress?</h2><p>This clears earned XP and completed levels for this ticket.</p><form method="dialog" class="actions"><button value="cancel">Keep progress</button><button class="primary" id="confirmReset" value="reset">Reset progress</button></form></dialog>
-<script src="./rail-3d-v5.js"></script>
+<script src="./rail-3d-v5.js"></script><script src="./certificate-qr.js"></script><script src="./certificate-verification.js"></script>
 <script src="./announcements/bilingual-hi-number.js"></script>
 <script src="./announcements/bilingual-hi-arrival.js"></script>
 <script src="./announcements/bilingual-hi-departure.js"></script>
@@ -657,6 +669,7 @@ function syncBeginnerAssessment(){
  get('beginnerAssessment').hidden=!eligible||get('welcome').hidden;
 }
 function downloadDispatchCertificate({learner,advanced=false,result,onDownload}){
+ const certificate=window.railCertificate.prepare(learner,advanced,result);
  const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1131;
  const p=canvas.getContext('2d'),ink='#17253d',muted='#47556b',accent=advanced?'#5647a0':'#225d90';
  const lineColor='#dbe3ef',light=advanced?'#f1edff':'#e9f4fc';
@@ -693,11 +706,13 @@ function downloadDispatchCertificate({learner,advanced=false,result,onDownload})
  field('ISSUED',dateLabel+' · '+timeLabel,905,563);
  fill(102,1026,1396,1,lineColor);
  type('Powered By Kapil',102,1073,'600 25px system-ui',ink);
+ type('Certificate ID '+certificate.record.id,480,1073,'500 20px system-ui',muted);
+ window.railCertificate.draw(p,certificate);
  canvas.toBlob(blob=>{
   if(!blob)return;
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);
   link.download=advanced?'Rail-Command-India-Advanced-Certificate.png':'Rail-Command-India-Certificate.png';
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);onDownload?.();
+  certificate.remember();link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);onDownload?.();
  },'image/png');
 }
 get('certificate').onclick=()=>{
@@ -1093,6 +1108,7 @@ get('openPhoneShare').onclick=()=>showDeviceDialog(true);
 get('closeDeviceDialog').onclick=()=>deviceDialog.close();
 deviceDialog.addEventListener('cancel',event=>{if(!deviceMode)event.preventDefault()});
 function selectInitialDevice(){
+ if(window.railCertificate.showVerification()){document.body.classList.add('device-pending');return}
  if(new URLSearchParams(location.search).get('device')==='mobile'){applyDevice('mobile');return}
  document.body.classList.add('device-pending');
  showDeviceDialog();
