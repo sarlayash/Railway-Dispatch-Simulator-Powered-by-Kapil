@@ -100,7 +100,15 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 .deviceDialogClose{margin-top:12px;min-height:44px}
 @media(max-width:430px){.phoneShare{grid-template-columns:minmax(0,1fr);text-align:center;gap:7px}}
 
-.device-pending main,.device-pending footer{visibility:hidden}
+.device-pending header,.device-pending main,.device-pending footer{visibility:hidden}
+.tutorialPanel{margin:14px 0;padding:12px;border:1px solid #ddd4c5;border-radius:10px;background:#f8f5ee}
+.tutorialPanel h3{margin:0 0 8px;font-size:17px}
+.tutorialLanguages{display:flex;gap:8px;flex-wrap:wrap}
+.tutorialLanguages button{min-height:44px}
+.tutorialLanguages button[aria-pressed=true]{color:#fff;background:#753331;border-color:#753331}
+.tutorialPanel video{width:100%;height:auto;aspect-ratio:16/9;background:#101f2d;border-radius:6px;margin-top:10px;display:block}
+.tutorialPanel p{margin:8px 0 0}
+
 .device-mobile main{max-width:760px;padding:12px clamp(10px,3vw,24px)}
 .device-mobile .rcHeader,.device-mobile footer{flex-wrap:wrap;gap:9px}
 .device-mobile .rcHeader{padding:10px 12px}
@@ -131,7 +139,16 @@ footer{background:#dedfd6;border-color:#b6bdb4;color:#354442}
 <header class="rcHeader"><div class="rcBrand"><span class="rcMark" aria-hidden="true">≋</span><div><div class="brand">RAIL COMMAND INDIA</div><small>Indian railway dispatch simulator</small></div></div><time class="clock" id="wall"></time><div class="deviceHeaderActions"><button id="changeDevice" type="button">Device layout</button><button id="openPhoneShare" type="button">Play on phone</button></div></header>
 <dialog id="deviceChoiceDialog" class="deviceDialog" aria-labelledby="deviceQuestion">
  <h2 id="deviceQuestion">Are you on a laptop or a mobile?</h2>
- <p id="deviceInstructions">Choose the layout that fits how you play.</p>
+ <p id="deviceInstructions">Choose your device to start the game.</p>
+ <section class="tutorialPanel" id="tutorialPanel" aria-labelledby="tutorialTitle">
+  <h3 id="tutorialTitle">How to play</h3>
+  <div class="tutorialLanguages" aria-label="Tutorial language">
+   <button id="tutorialEnglish" type="button" aria-pressed="false">English video</button>
+   <button id="tutorialHindi" type="button" lang="hi" aria-pressed="false">हिंदी वीडियो</button>
+  </div>
+  <video id="tutorialPlayer" controls playsinline preload="auto" hidden></video>
+  <p id="tutorialStatus" role="status" hidden></p>
+ </section>
  
  <div class="deviceOptions" id="deviceOptions"><button id="deviceLaptop" type="button">Laptop</button><button id="deviceMobile" class="primary" type="button">Mobile</button></div>
  <section class="phoneShare" aria-labelledby="phoneShareTitle">
@@ -1007,15 +1024,53 @@ function playDemoEvents(now){
 }
 const cinematicEnd=5.15;
 let use3D=true,deviceMode='',lastMobileFrame=-Infinity;
-const layoutKey='rail-command-device';
 const deviceDialog=get('deviceChoiceDialog');
+const tutorialPlayer=get('tutorialPlayer'),tutorialStatus=get('tutorialStatus');
+const tutorialVideos={en:'./tutorial-en.webm',hi:'./tutorial-hi.webm'};
+let tutorialRequest=0,tutorialObjectUrl=null;
+function stopTutorial(){
+ tutorialRequest++;
+ tutorialPlayer.pause();
+ tutorialPlayer.removeAttribute('src');
+ if(tutorialObjectUrl){
+  URL.revokeObjectURL(tutorialObjectUrl);
+  tutorialObjectUrl=null;
+ }
+ tutorialPlayer.hidden=tutorialStatus.hidden=true;
+ for(const id of ['tutorialEnglish','tutorialHindi'])get(id).setAttribute('aria-pressed','false');
+}
+async function loadTutorial(language){
+ stopTutorial();
+ const request=tutorialRequest;
+ get(language==='hi'?'tutorialHindi':'tutorialEnglish').setAttribute('aria-pressed','true');
+ tutorialStatus.lang=language;
+ tutorialStatus.textContent=language==='hi'?'वीडियो लोड हो रहा है…':'Loading tutorial…';
+ tutorialStatus.hidden=false;
+ try{
+  const response=await fetch(tutorialVideos[language]);
+  if(!response.ok)throw Error('Tutorial unavailable');
+  const video=await response.blob();
+  if(request!==tutorialRequest)return;
+  tutorialObjectUrl=URL.createObjectURL(video);
+  tutorialPlayer.src=tutorialObjectUrl;
+  tutorialPlayer.lang=language;
+  tutorialPlayer.setAttribute('aria-label',language==='hi'?'खेलने का तरीका':'How to play Rail Command India');
+  tutorialPlayer.hidden=false;
+  tutorialStatus.hidden=true;
+  tutorialPlayer.focus();
+ }catch{
+  if(request===tutorialRequest)tutorialStatus.textContent=language==='hi'?'वीडियो नहीं खुला। फिर से कोशिश करें।':'The tutorial could not load. Select a language to try again.';
+ }
+}
+get('tutorialEnglish').onclick=()=>loadTutorial('en');
+get('tutorialHindi').onclick=()=>loadTutorial('hi');
+deviceDialog.addEventListener('close',stopTutorial);
 function applyDevice(mode){
  const starting=!deviceMode;
  deviceMode=mode;
  document.body.classList.remove('device-pending');
  document.body.classList.toggle('device-mobile',mode==='mobile');
  try{
-  localStorage.setItem(layoutKey,mode);
   const savedView=localStorage.getItem('rail-command-view-'+mode);
   use3D=savedView?savedView==='3d':mode==='laptop';
  }catch{use3D=mode==='laptop'}
@@ -1029,7 +1084,7 @@ get('deviceMobile').onclick=()=>applyDevice('mobile');
 function showDeviceDialog(share=false){
  if(deviceDialog.open)return;
  get('deviceQuestion').textContent=share?'Play on your phone':'Are you on a laptop or a mobile?';
- get('deviceInstructions').hidden=get('deviceOptions').hidden=share;
+ get('deviceInstructions').hidden=get('deviceOptions').hidden=get('tutorialPanel').hidden=share;
  get('closeDeviceDialog').hidden=!deviceMode;
  deviceDialog.showModal();
 }
@@ -1038,10 +1093,7 @@ get('openPhoneShare').onclick=()=>showDeviceDialog(true);
 get('closeDeviceDialog').onclick=()=>deviceDialog.close();
 deviceDialog.addEventListener('cancel',event=>{if(!deviceMode)event.preventDefault()});
 function selectInitialDevice(){
- let saved;
- try{saved=localStorage.getItem(layoutKey)}catch{}
  if(new URLSearchParams(location.search).get('device')==='mobile'){applyDevice('mobile');return}
- if(saved==='mobile'||saved==='laptop'){applyDevice(saved);return}
  document.body.classList.add('device-pending');
  showDeviceDialog();
 }
